@@ -7,6 +7,7 @@ import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.deadline;
+import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
@@ -51,9 +52,11 @@ public class FarFromGardenFullAuto extends RobotOpMode {
                         shoveOutFlowerPollenHaphazardly(),
                         lowerArmAndStopCollecting(),
                         waitUntil(() -> false) // Just sit and wait
-                ).until(() -> getRuntime() > 23),
-                lowerArmAndStopCollecting(),
-                parkFromFarFromGarden()
+                ).until(() -> getRuntime() > 27),
+                parallel(
+                        parkFromFarFromGarden(),
+                        waitMs(200).then(lowerArmAndStopCollecting())
+                )
         ).schedule();
     }
 
@@ -64,8 +67,6 @@ public class FarFromGardenFullAuto extends RobotOpMode {
     }
 
     public void handleTelemetry() {
-        robot.telemetry.addLine("LB: Idle, RB: Collect, RT: Aim + Shoot, LT: Eject");
-
         if (!(Blackboard.getAlliance() == Blackboard.Alliance.RED || Blackboard.getAlliance() == Blackboard.Alliance.BLUE)) {
             robot.telemetry.addLine("WARNING: ALLIANCE UNSET! You should re-init!");
         } else {

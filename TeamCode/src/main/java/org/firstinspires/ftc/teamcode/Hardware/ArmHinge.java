@@ -96,7 +96,7 @@ public class ArmHinge {
         double currentArmAngleDegrees = getArmAngleDegrees();
         double targetAngleDegrees = AIMING_ARM_ANGLE_DEG;
 
-        if (limelight != null && limelight.resultHasGoodTargets() && getArmAngleDegrees() > 100) { // TODO: > 100°? Is this okay?
+        if (limelight != null && limelight.resultHasGoodTargets() && getArmAngleDegrees() > 90) { // TODO: > 100°? Is this okay?
             double angleOffset = limelight.getYError();
             targetAngleDegrees = currentArmAngleDegrees + angleOffset;
         }

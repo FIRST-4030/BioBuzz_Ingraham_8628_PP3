@@ -6,6 +6,7 @@ import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
 import com.pedropathing.ivy.Command;
+import com.pedropathing.ivy.CommandBuilder;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 
 import org.firstinspires.ftc.generalUtilities.Blackboard;
@@ -60,10 +61,12 @@ public class TeleOp extends RobotOpMode {
 
         if (gamepad1.dpadLeftWasPressed()) {
             Shooter.GENERAL_SHOOT_RPM -= 100;
+            if (aiming) robot.shooter.doGeneralShootRPM();
         }
 
         if (gamepad1.dpadRightWasPressed()) {
             Shooter.GENERAL_SHOOT_RPM += 100;
+            if (aiming) robot.shooter.doGeneralShootRPM();
         }
 
         super.loop();

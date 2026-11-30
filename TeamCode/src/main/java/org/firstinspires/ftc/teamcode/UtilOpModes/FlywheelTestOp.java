@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.UtilOpModes;
 
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -9,10 +8,11 @@ import com.qualcomm.robotcore.hardware.IMU;
 import org.firstinspires.ftc.generalUtilities.Blackboard;
 import org.firstinspires.ftc.teamcode.Hardware.Chassis;
 import org.firstinspires.ftc.teamcode.Hardware.ControlHub;
+import org.firstinspires.ftc.teamcode.Hardware.DoubleMotorFlywheel;
 import org.firstinspires.ftc.teamcode.Hardware.Flywheel;
 import org.firstinspires.ftc.teamcode.Hardware.Limelight;
 
-@TeleOp(name = "Flywheel TestOp", group="Util")
+@TeleOp(name = "Shooter Flywheel TestOp", group="Util")
 public class FlywheelTestOp extends OpMode {
 
     ControlHub controlHub;
@@ -20,8 +20,7 @@ public class FlywheelTestOp extends OpMode {
     IMU imu;
     Limelight limelight;
     Chassis chassis;
-    Flywheel shooterFlywheel; // TODO: Wrong flywheel
-    Flywheel shooterFlywheel2; // TODO: Wrong flywheel
+    DoubleMotorFlywheel flywheel;
 
     double targetVelocity = 0;
     double kVelocity = 0.000341;
@@ -36,8 +35,7 @@ public class FlywheelTestOp extends OpMode {
         imu = hardwareMap.get(IMU.class, "imu");
         limelight = new Limelight(hardwareMap);
         chassis = new Chassis(hardwareMap, controlHub);
-        shooterFlywheel = new Flywheel(hardwareMap, "shooter", DcMotorSimple.Direction.REVERSE);
-        shooterFlywheel2 = new Flywheel(hardwareMap, "shooter_2", DcMotorSimple.Direction.FORWARD);
+        flywheel = new DoubleMotorFlywheel(hardwareMap, "shooter", "shooter_2", DcMotorSimple.Direction.REVERSE, DcMotorSimple.Direction.FORWARD);
     }
 
     public void init_loop() {
@@ -48,20 +46,16 @@ public class FlywheelTestOp extends OpMode {
 
     public void start() {
         limelight.switchToAllianceHivePipeline();
-        shooterFlywheel.stop();
-        shooterFlywheel2.stop();
+        flywheel.stop();
     }
 
     public void loop() {
         limelight.updateData(); // This line is vital, and should be called first in the loop
-        shooterFlywheel.setTargetRPM(targetVelocity);
-        shooterFlywheel2.setTargetRPM(targetVelocity);
+        flywheel.setTargetRPM(targetVelocity);
 
-        shooterFlywheel.setControllerValues(kP, kVelocity, 56, 50, true);
-        shooterFlywheel2.setControllerValues(kP, kVelocity, 56, 50, true);
+        flywheel.setControllerValues(kP, kVelocity, 56, 50, true);
 
-        shooterFlywheel.updatePower();
-        shooterFlywheel2.updatePower();
+        flywheel.updatePower();
 
         if (gamepad1.dpadUpWasPressed()) {
             leftStickMode = false;
@@ -94,12 +88,12 @@ public class FlywheelTestOp extends OpMode {
 
         telemetry.addLine();
         telemetry.addData("Target velocity", targetVelocity);
-        telemetry.addData("Actual velocity", shooterFlywheel.getRPM());
+        telemetry.addData("Actual velocity", flywheel.getRPM());
         telemetry.addData("K-velocity", "%.8f", kVelocity);
         telemetry.addData("K-P", kP);
-        telemetry.addData("At speed?", shooterFlywheel.atSpeed());
+        telemetry.addData("At speed?", flywheel.atSpeed());
 
-        telemetry.addData("Ticks", shooterFlywheel.getTicks());
+        telemetry.addData("Ticks", flywheel.getTicks());
 
         telemetry.update();
     }

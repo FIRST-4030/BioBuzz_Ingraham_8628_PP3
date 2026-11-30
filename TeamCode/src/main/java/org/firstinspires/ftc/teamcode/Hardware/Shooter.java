@@ -9,7 +9,7 @@ import com.qualcomm.robotcore.util.Range;
 
 public class Shooter {
 
-    public DoubleMotorFlywheel flywheels;
+    public DoubleMotorFlywheel flywheel;
 
     public static final double COLLECT_RPM = -1500;
     public static double GENERAL_SHOOT_RPM = 2600;
@@ -17,46 +17,46 @@ public class Shooter {
     public static final double MAX_RPM = 2700;
 
     public Shooter(HardwareMap hardwareMap) {
-        flywheels = new DoubleMotorFlywheel(hardwareMap, "shooter", "shooter_2", DcMotorSimple.Direction.REVERSE, DcMotorSimple.Direction.FORWARD);
-        flywheels.setControllerValues(0.007, 0.00046, 56, 100.0, false);
+        flywheel = new DoubleMotorFlywheel(hardwareMap, "shooter", "shooter_2", DcMotorSimple.Direction.REVERSE, DcMotorSimple.Direction.FORWARD);
+        flywheel.setControllerValues(0.007, 0.00046, 56, 100.0, false);
     }
 
     public void doCollectRPM() {
-        flywheels.setTargetRPM(COLLECT_RPM);
+        flywheel.setTargetRPM(COLLECT_RPM);
     }
 
     public void doGeneralShootRPM() {
-        flywheels.setTargetRPM(GENERAL_SHOOT_RPM);
+        flywheel.setTargetRPM(GENERAL_SHOOT_RPM);
     }
 
     public void doDistanceSpecificShootRPM() {
         double calculatedRPM = 2500;
         double clippedRPM = Range.clip(calculatedRPM, -MAX_RPM, MAX_RPM);
 
-        flywheels.setTargetRPM(clippedRPM);
+        flywheel.setTargetRPM(clippedRPM);
     }
 
     public void stop() {
-        flywheels.stop();
+        flywheel.stop();
     }
 
     public boolean atSpeed() {
-        return flywheels.atSpeed();
+        return flywheel.atSpeed();
     }
 
     public double getRPM() {
-        return flywheels.getRPM();
+        return flywheel.getRPM();
     }
 
     public double getTargetRPM() {
-        return flywheels.getTargetRPM();
+        return flywheel.getTargetRPM();
     }
 
     // --- Ivy ---
 
     public Command periodic() {
         return infinite(() -> {
-            flywheels.updatePower();
+            flywheel.updatePower();
         });
     }
 }

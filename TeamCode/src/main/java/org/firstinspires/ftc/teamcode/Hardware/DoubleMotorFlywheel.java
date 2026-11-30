@@ -58,10 +58,6 @@ public class DoubleMotorFlywheel {
         motor2.setPower(setPower);
     }
 
-    public void setPower(double power) {
-        motor1.setPower(power);
-    }
-
     public void stop() {
         targetRPM = 0;
         motor1.setPower(0);
