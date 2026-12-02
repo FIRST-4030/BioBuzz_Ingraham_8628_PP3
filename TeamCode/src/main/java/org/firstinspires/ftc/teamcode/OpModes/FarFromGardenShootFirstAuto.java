@@ -20,8 +20,8 @@ import org.firstinspires.ftc.teamcode.pedro.Poses;
 
 import java.util.Locale;
 
-@com.qualcomm.robotcore.eventloop.opmode.Autonomous(name="Far From Garden Full Auto")
-public class FarFromGardenFullAuto extends RobotOpMode {
+@com.qualcomm.robotcore.eventloop.opmode.Autonomous(name="Far From Garden (Flower, then tip)")
+public class FarFromGardenShootFirstAuto extends RobotOpMode {
 
     @Override
     public void init() {
@@ -43,13 +43,14 @@ public class FarFromGardenFullAuto extends RobotOpMode {
         sequential(
                 sequential(
                         goToHiveFromStart(),
+                        shoveOutFlowerPollenHaphazardly(),
+
+                        goToHiveFromStart(),
                         raiseArmToCheckHive(),
                         waitUntilSeesHiveFarFromGarden(),
                         waitMs(500),
                         shoot(),
 
-                        lowerArmAndStopCollecting(),
-                        shoveOutFlowerPollenHaphazardly(),
                         lowerArmAndStopCollecting(),
                         waitUntil(() -> false) // Just sit and wait
                 ).until(() -> getRuntime() > 27),

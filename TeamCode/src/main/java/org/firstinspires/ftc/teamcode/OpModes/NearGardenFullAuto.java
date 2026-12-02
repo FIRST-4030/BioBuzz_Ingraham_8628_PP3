@@ -21,7 +21,7 @@ import org.firstinspires.ftc.teamcode.pedro.Poses;
 
 import java.util.Locale;
 
-@com.qualcomm.robotcore.eventloop.opmode.Autonomous(name="Near Garden Full Auto")
+@com.qualcomm.robotcore.eventloop.opmode.Autonomous(name="Near Garden (tip + park)")
 public class NearGardenFullAuto extends RobotOpMode {
 
     @Override

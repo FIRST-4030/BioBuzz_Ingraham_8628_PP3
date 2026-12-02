@@ -72,7 +72,7 @@ public class Robot {
     public void lockOntoHiveWhileStill() {
         if (limelight.resultHasGoodTargets()) {
             ManualDrive.driveOrHold(follower,
-                    0, 0, limelight.getXError() * 0.03);
+                    0, 0, limelight.getXError() * -0.03);
         } else {
             ManualDrive.driveOrHold(follower, 0, 0, 0);
         }

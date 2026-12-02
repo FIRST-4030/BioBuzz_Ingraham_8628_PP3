@@ -1,13 +1,14 @@
 package org.firstinspires.ftc.teamcode.Hardware;
 
 import static com.pedropathing.ivy.commands.Commands.infinite;
-import static com.pedropathing.ivy.commands.Commands.instant;
 
 import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.Range;
+
+import org.firstinspires.ftc.generalUtilities.RunningAverageArray;
 
 public class ArmHinge {
 
@@ -29,6 +30,7 @@ public class ArmHinge {
     private static final double kG = 0.28;
 
     private double targetAngle = MIN_ANGLE_DEG;
+    private final RunningAverageArray targetAngleRunningAverage = new RunningAverageArray(20, true);
     private boolean lookingForHive = false;
 
     public ArmHinge(HardwareMap hardwareMap, Limelight limelight) {
@@ -70,9 +72,11 @@ public class ArmHinge {
         return Range.clip(this.targetAngle, MIN_ANGLE_DEG, MAX_ANGLE_DEG);
     }
 
-    public void driveArmToTargetAngle() {
+    public void driveArmToTargetAngle() { // TODO: Test that the running average works!!
         double currentArmAngleDegrees = this.getArmAngleDegrees();
-        double power = calculateHingePowerForAngle(currentArmAngleDegrees, targetAngle);
+        targetAngleRunningAverage.add(targetAngle);
+
+        double power = calculateHingePowerForAngle(currentArmAngleDegrees, targetAngleRunningAverage.getAverage());
 
         motor.setPower(power);
     }
