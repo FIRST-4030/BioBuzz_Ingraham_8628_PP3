@@ -22,9 +22,10 @@ public class Tuning {
     @Tuner
     public static Procedure tests() {
         return new Tests(hardwareMap -> new Mecanum(hardwareMap,
-                ConstantsBioBuzzCompetitionBot.drivetrainConfig),
-                (hardwareMap -> new PinpointLocalizer(hardwareMap, ConstantsBioBuzzCompetitionBot.localizerConfig)),
-                () -> new Foresight(ConstantsBioBuzzCompetitionBot.foresightConfig));
+                DennisConstantsBioBuzzCompetitionBot.drivetrainConfig),
+                (hardwareMap -> new PinpointLocalizer(hardwareMap,
+                DennisConstantsBioBuzzCompetitionBot.localizerConfig)),
+                () -> new Foresight(DennisConstantsBioBuzzCompetitionBot.foresightConfig));
     }
 
     @Tuner
@@ -34,6 +35,9 @@ public class Tuning {
 
     @Tuner
     public static Procedure foresightTuner() {
-        return new ForesightTuner((hardwareMap) -> new PinpointLocalizer(hardwareMap, ConstantsBioBuzzCompetitionBot.localizerConfig), (hardwareMap) -> new Mecanum(hardwareMap, ConstantsBioBuzzCompetitionBot.drivetrainConfig));
+        return new ForesightTuner((hardwareMap) -> new PinpointLocalizer(hardwareMap,
+                DennisConstantsBioBuzzCompetitionBot.localizerConfig),
+                (hardwareMap) -> new Mecanum(hardwareMap,
+                DennisConstantsBioBuzzCompetitionBot.drivetrainConfig));
     }
 }
