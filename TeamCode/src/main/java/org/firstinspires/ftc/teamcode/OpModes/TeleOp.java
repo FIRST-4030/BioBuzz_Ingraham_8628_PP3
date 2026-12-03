@@ -10,6 +10,7 @@ import com.pedropathing.ivy.CommandBuilder;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 
 import org.firstinspires.ftc.generalUtilities.Blackboard;
+import org.firstinspires.ftc.teamcode.Hardware.BotposeStorage;
 import org.firstinspires.ftc.teamcode.Hardware.Limelight;
 import org.firstinspires.ftc.teamcode.Hardware.Shooter;
 import org.firstinspires.ftc.teamcode.Robot.RobotOpMode;
@@ -37,7 +38,7 @@ public class TeleOp extends RobotOpMode {
     @Override
     public void start() {
         super.start();
-        robot.follower.setPose(Poses.nearGardenStartingPose);
+//        robot.follower.setPose(Poses.nearGardenStartingPose);
         lowerArmAndStopCollecting().schedule();
     }
 
@@ -57,15 +58,16 @@ public class TeleOp extends RobotOpMode {
 
         if (gamepad1.leftTriggerWasPressed()) ejectSequence().schedule();
 
-        if (gamepad1.dpadUpWasPressed()) setUpForFlower().schedule();
+//        if (gamepad1.dpadUpWasPressed()) setUpForFlower().schedule();
+        if (gamepad1.dpadUpWasPressed()) raiseArmAndTakeAim().schedule();
 
         if (gamepad1.dpadLeftWasPressed()) {
-            Shooter.GENERAL_SHOOT_RPM -= 100;
+            Shooter.GENERAL_SHOOT_RPM -= 50;
             if (aiming) robot.shooter.doGeneralShootRPM();
         }
 
         if (gamepad1.dpadRightWasPressed()) {
-            Shooter.GENERAL_SHOOT_RPM += 100;
+            Shooter.GENERAL_SHOOT_RPM += 50;
             if (aiming) robot.shooter.doGeneralShootRPM();
         }
 
@@ -89,9 +91,10 @@ public class TeleOp extends RobotOpMode {
         robot.telemetry.addData("Shooter rpm", Shooter.GENERAL_SHOOT_RPM);
 
         robot.telemetry.addLine("-------");
-        robot.telemetry.addData("Follower x", robot.follower.pose().x());
-        robot.telemetry.addData("Follower y", robot.follower.pose().y());
+        robot.telemetry.addData("Follower x", BotposeStorage.botpose.x());
+        robot.telemetry.addData("Follower y", BotposeStorage.botpose.y());
         robot.telemetry.addData("Follower heading", robot.follower.pose().heading());
+        robot.telemetry.addData("Near garden side", BotposeStorage.botpose.y() < 70.5);
         robot.telemetry.addLine();
         robot.telemetry.addData("Current arm angle (degrees)", robot.armHinge.getArmAngleDegrees());
         robot.telemetry.addData("Target arm angle (degrees)", robot.armHinge.getClippedTargetAngleDegrees());
@@ -183,6 +186,7 @@ public class TeleOp extends RobotOpMode {
         return sequential(
                 raiseArmAndTakeAim(),
                 infinite(() -> {
+                    robot.limelight.switchToExactHivePipeline();
                     if (robot.isReadyToShoot()) {
                         robot.gate.open();
                         robot.flipper.doShootRPM();

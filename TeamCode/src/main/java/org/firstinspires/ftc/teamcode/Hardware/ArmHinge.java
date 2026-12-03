@@ -27,10 +27,10 @@ public class ArmHinge {
     public static final double ANGLE_TOLERANCE = 10;
 
     private static final double kP = 0.04;
-    private static final double kG = 0.28;
+    private static final double kG = 0.32;
 
     private double targetAngle = MIN_ANGLE_DEG;
-    private final RunningAverageArray targetAngleRunningAverage = new RunningAverageArray(20, true);
+    private final RunningAverageArray targetAngleRunningAverage = new RunningAverageArray(10, true);
     private boolean lookingForHive = false;
 
     public ArmHinge(HardwareMap hardwareMap, Limelight limelight) {

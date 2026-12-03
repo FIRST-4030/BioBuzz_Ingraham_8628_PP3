@@ -12,7 +12,7 @@ public class Shooter {
     public DoubleMotorFlywheel flywheel;
 
     public static final double COLLECT_RPM = -1500;
-    public static double GENERAL_SHOOT_RPM = 2600;
+    public static double GENERAL_SHOOT_RPM = 2500;
 
     public static final double MAX_RPM = 2700;
 

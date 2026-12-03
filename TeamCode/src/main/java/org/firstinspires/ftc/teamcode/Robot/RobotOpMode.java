@@ -20,7 +20,9 @@ public abstract class RobotOpMode extends OpMode {
                 robot.armHinge.periodic(),
                 robot.flipper.periodic(),
                 robot.shooter.periodic(),
-                infinite(robot.follower::update)
+                infinite(robot.follower::update),
+                infinite(robot::updateRunningAverages),
+                infinite(robot::updateBotposeStorage)
         );
     }
 

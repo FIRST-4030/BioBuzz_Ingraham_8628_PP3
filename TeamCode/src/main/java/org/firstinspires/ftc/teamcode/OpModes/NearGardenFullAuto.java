@@ -54,9 +54,9 @@ public class NearGardenFullAuto extends RobotOpMode {
                         shoot(),
                         lowerArmAndStopCollecting(),
                         waitUntil(() -> false) // Just sit and wait
-                ).until(() -> getRuntime() > 27),
+                ).until(() -> getRuntime() > 25),
                 parallel(
-                        parkFromFarFromGarden(),
+                        parkFromNearGarden(),
                         waitMs(200).then(lowerArmAndStopCollecting())
                 )
         ).schedule();

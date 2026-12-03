@@ -34,14 +34,21 @@ public class Limelight {
     }
 
     // Pipeline ID constants
-    public static final int RED_HIVE_PIPELINE = 0;
-    public static final int BLUE_HIVE_PIPELINE = 1;
+    public static final int RED_BOTH_PIPELINE = 0;
+    public static final int BLUE_BOTH_PIPELINE = 1;
+
+    public static final int RED_SCORING_PIPELINE = 2;
+    public static final int RED_AUDIENCE_PIPELINE = 3;
+
+    public static final int BLUE_AUDIENCE_PIPELINE = 4;
+    public static final int BLUE_SCORING_PIPELINE = 5;
+
     public static final int POLLEN_PIPELINE = 6;
     public static final int ALL_HIVES_PIPELINE = 7; // TODO: Make this!!!!!!!!!!!!!!
 
     // Thresholds for aiming
-    private static final double X_ERROR_THRESHOLD = 5;
-    private static final double Y_ERROR_THRESHOLD = 5;
+    private static final double X_ERROR_THRESHOLD = 8;
+    private static final double Y_ERROR_THRESHOLD = 8;
 
     // Used so that we only switch pipelines once the last requested pipeline has been successfully
     // switched to
@@ -88,12 +95,22 @@ public class Limelight {
 
     public String getCurrentPipelineName() {
         switch (getCurrentPipelineID()) {
-            case RED_HIVE_PIPELINE:
+            case RED_BOTH_PIPELINE:
                 return "RED HIVE";
-            case BLUE_HIVE_PIPELINE:
+            case BLUE_BOTH_PIPELINE:
                 return "BLUE HIVE";
             case POLLEN_PIPELINE:
                 return "POLLEN";
+            case RED_AUDIENCE_PIPELINE:
+                return "RED AUDIENCE";
+            case RED_SCORING_PIPELINE:
+                return "RED SCORING";
+            case BLUE_AUDIENCE_PIPELINE:
+                return "BLUE_AUDIENCE";
+            case BLUE_SCORING_PIPELINE:
+                return "BLUE_SCORING";
+            case ALL_HIVES_PIPELINE:
+                return "ALL_HIVES";
             default:
                 return "Unnamed pipeline";
         }
@@ -101,9 +118,9 @@ public class Limelight {
 
     public Blackboard.Alliance getAllianceOfPipeline(int pipelineId) {
         switch (pipelineId) {
-            case RED_HIVE_PIPELINE:
+            case RED_BOTH_PIPELINE:
                 return Blackboard.Alliance.RED;
-            case BLUE_HIVE_PIPELINE:
+            case BLUE_BOTH_PIPELINE:
                 return Blackboard.Alliance.BLUE;
             default:
                 return Blackboard.Alliance.UNKNOWN;
@@ -125,10 +142,31 @@ public class Limelight {
     public void switchToAllianceHivePipeline() {
         switch (Blackboard.getAlliance()) {
             case RED:
-                setPipeline(RED_HIVE_PIPELINE);
+                setPipeline(RED_BOTH_PIPELINE);
                 break;
             case BLUE:
-                setPipeline(BLUE_HIVE_PIPELINE);
+                setPipeline(BLUE_BOTH_PIPELINE);
+                break;
+            default:
+                setPipeline(ALL_HIVES_PIPELINE);
+        }
+    }
+
+    public void switchToExactHivePipeline() {
+        switch (Blackboard.getAlliance()) {
+            case RED:
+                if (BotposeStorage.botpose.y() > 70.5) {
+                    setPipeline(RED_SCORING_PIPELINE);
+                } else {
+                    setPipeline(RED_AUDIENCE_PIPELINE);
+                }
+                break;
+            case BLUE:
+                if (BotposeStorage.botpose.y() > 70.5) {
+                    setPipeline(BLUE_AUDIENCE_PIPELINE);
+                } else {
+                    setPipeline(BLUE_SCORING_PIPELINE);
+                }
                 break;
             default:
                 setPipeline(ALL_HIVES_PIPELINE);
@@ -222,9 +260,9 @@ public class Limelight {
     }
 
     public void setPipeline(int pipelineID) {
-        if (!limelightPipelineIsCurrent()) return;
-
         lastRequestedPipeline = pipelineID;
+
+        if (!limelightPipelineIsCurrent()) return;
         timeSinceLastPipelineSwitch.reset();
 
         if (getCurrentPipelineID() == pipelineID) return;

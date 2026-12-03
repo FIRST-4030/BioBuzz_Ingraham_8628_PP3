@@ -1,16 +1,20 @@
 package org.firstinspires.ftc.teamcode.Robot;
 
+import static com.pedropathing.ivy.commands.Commands.infinite;
 import static com.pedropathing.ivy.pedro.PedroCommands.hold;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
+import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
 
+import org.firstinspires.ftc.generalUtilities.RunningAverageArray;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Hardware.ArmHinge;
+import org.firstinspires.ftc.teamcode.Hardware.BotposeStorage;
 import org.firstinspires.ftc.teamcode.Hardware.Chassis;
 import org.firstinspires.ftc.teamcode.Hardware.ControlHub;
 import org.firstinspires.ftc.teamcode.Hardware.Flipper;
@@ -33,6 +37,8 @@ public class Robot {
     public final Gate gate;
     public final ArmHinge armHinge;
 
+    private final RunningAverageArray readyToShootBinaryAverage = new RunningAverageArray(5, true);
+
     public Robot(OpMode opMode) {
         hardwareMap = opMode.hardwareMap;
         telemetry = opMode.telemetry;
@@ -50,9 +56,7 @@ public class Robot {
     }
 
     public Boolean isReadyToShoot() {
-        return armHinge.isLookingForHive() &&
-                limelight.isOnTarget() &&
-                shooter.atSpeed();
+        return readyToShootBinaryAverage.getAverage() > 0.5;
     }
 
     public void arcadeDrive(Gamepad gamepad) {
@@ -76,5 +80,21 @@ public class Robot {
         } else {
             ManualDrive.driveOrHold(follower, 0, 0, 0);
         }
+    }
+
+    public void updateRunningAverages() {
+        boolean readyToShoot = armHinge.isLookingForHive() &&
+                limelight.isOnTarget() &&
+                shooter.atSpeed();
+
+        if (readyToShoot) {
+            readyToShootBinaryAverage.add(1.0);
+        } else {
+            readyToShootBinaryAverage.add(0.0);
+        }
+    }
+
+    public void updateBotposeStorage() {
+        BotposeStorage.botpose = follower.pose();
     }
 }

@@ -8,7 +8,7 @@ public class Poses {
     All poses are defined as if we are on the RED alliance. When we are on the BLUE alliance,
     it's as if all of these positions are rotated 180° about the center of the field.
 
-                    SCORING
+                FAR FROM GARDEN
     ---------------------------------------
     | (0, 141.5)           (141.5, 141.5) |
     |                                     |
@@ -16,21 +16,21 @@ public class Poses {
     |                                     |
     | (0, 0)                   (141.5, 0) |
     ---------------------------------------
-                    AUDIENCE
+                  NEAR GARDEN
      */
 
     private static final PoseFactory p = PoseFactory.degrees();
 
-    public static final Pose origin = p.of(8, 8, 90);
+    public static final Pose originCorner = p.of(8, 8, 90);
 
-    public static final Pose nearGardenStartingPose = p.of(56, 6, 90);
+    public static final Pose nearGardenStartingPose = p.of(58, 6, 90);
     public static final Pose farFromGardenStartingPose = p.of(58, 133, 270);
 
     public static final Pose hiveNearGarden = p.of(58, 22.75, 90);
     public static final Pose hiveFarFromGarden = p.of(58, 118, 270);
 
     public static final Pose controlPointToGarden = p.of(6, 40, 270);
-    public static final Pose gardenCollect = p.of(6, 13, 270);
+    public static final Pose gardenCollect = p.of(6, 10, 270);
 
     public static final Pose nearGardenParkSetup = p.of(25, 35, 90);
     public static final Pose nearGardenPark = p.of(12, 96, 90);

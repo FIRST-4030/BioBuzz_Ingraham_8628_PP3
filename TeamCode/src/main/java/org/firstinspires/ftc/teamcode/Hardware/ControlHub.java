@@ -7,7 +7,6 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.pedro.ConstantsBioBuzzCompetitionBot;
-import org.firstinspires.ftc.teamcode.pedro.DennisConstantsBioBuzzCompetitionBot;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -133,7 +132,7 @@ public class ControlHub {
             case BIOBUZZ_COMPETITION:
                 return ConstantsBioBuzzCompetitionBot.create(hardwareMap);
             case BIOBUZZ_DEMO:
-                return DennisConstantsBioBuzzCompetitionBot.create(hardwareMap);
+                return ConstantsBioBuzzCompetitionBot.create(hardwareMap);
             default:
                 return ConstantsBioBuzzCompetitionBot.create(hardwareMap); // Return competition constants
         }
