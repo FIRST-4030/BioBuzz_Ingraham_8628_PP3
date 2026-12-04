@@ -18,7 +18,7 @@ public class Shooter {
 
     public Shooter(HardwareMap hardwareMap) {
         flywheel = new DoubleMotorFlywheel(hardwareMap, "shooter", "shooter_2", DcMotorSimple.Direction.REVERSE, DcMotorSimple.Direction.FORWARD);
-        flywheel.setControllerValues(0.007, 0.00046, 56, 100.0, false);
+        flywheel.setControllerValues(0.002, 0.000213, 28, 100.0, false);
     }
 
     public void doCollectRPM() {
@@ -29,6 +29,7 @@ public class Shooter {
         flywheel.setTargetRPM(GENERAL_SHOOT_RPM);
     }
 
+    // y=6.52174x+1732.6087
     public void doDistanceSpecificShootRPM() {
         double calculatedRPM = 2500;
         double clippedRPM = Range.clip(calculatedRPM, -MAX_RPM, MAX_RPM);

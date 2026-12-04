@@ -14,7 +14,7 @@ import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
 import com.pedropathing.ivy.Command;
 
-import org.firstinspires.ftc.generalUtilities.Blackboard;
+import org.firstinspires.ftc.teamcode.Robot.AllianceStorage;
 import org.firstinspires.ftc.teamcode.Hardware.Limelight;
 import org.firstinspires.ftc.teamcode.Robot.RobotOpMode;
 import org.firstinspires.ftc.teamcode.pedro.Poses;
@@ -32,7 +32,7 @@ public class NearGardenFullAuto extends RobotOpMode {
     @Override
     public void init_loop() {
         robot.controlHub.processBotIdentificationTelemetry(robot.telemetry);
-        Blackboard.initLoopProcess(robot.telemetry, gamepad1);
+        AllianceStorage.initLoopProcess(robot.telemetry, gamepad1);
         super.init_loop();
     }
 
@@ -69,10 +69,10 @@ public class NearGardenFullAuto extends RobotOpMode {
     }
 
     public void handleTelemetry() {
-        if (!(Blackboard.getAlliance() == Blackboard.Alliance.RED || Blackboard.getAlliance() == Blackboard.Alliance.BLUE)) {
+        if (!(AllianceStorage.getAlliance() == AllianceStorage.Alliance.RED || AllianceStorage.getAlliance() == AllianceStorage.Alliance.BLUE)) {
             robot.telemetry.addLine("WARNING: ALLIANCE UNSET! You should re-init!");
         } else {
-            robot.telemetry.addData("Alliance", Blackboard.getAlliance());
+            robot.telemetry.addData("Alliance", AllianceStorage.getAlliance());
         }
 
         robot.telemetry.addData("Can see red audience", robot.limelight.canSeeHiveCell(Limelight.HiveCell.RED_AUDIENCE));

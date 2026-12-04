@@ -10,7 +10,8 @@ import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.generalUtilities.Blackboard;
+import org.firstinspires.ftc.teamcode.Robot.AllianceStorage;
+import org.firstinspires.ftc.teamcode.Robot.BotposeStorage;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -116,14 +117,14 @@ public class Limelight {
         }
     }
 
-    public Blackboard.Alliance getAllianceOfPipeline(int pipelineId) {
+    public AllianceStorage.Alliance getAllianceOfPipeline(int pipelineId) {
         switch (pipelineId) {
             case RED_BOTH_PIPELINE:
-                return Blackboard.Alliance.RED;
+                return AllianceStorage.Alliance.RED;
             case BLUE_BOTH_PIPELINE:
-                return Blackboard.Alliance.BLUE;
+                return AllianceStorage.Alliance.BLUE;
             default:
-                return Blackboard.Alliance.UNKNOWN;
+                return AllianceStorage.Alliance.UNKNOWN;
         }
     }
 
@@ -140,7 +141,7 @@ public class Limelight {
     }
 
     public void switchToAllianceHivePipeline() {
-        switch (Blackboard.getAlliance()) {
+        switch (AllianceStorage.getAlliance()) {
             case RED:
                 setPipeline(RED_BOTH_PIPELINE);
                 break;
@@ -153,7 +154,7 @@ public class Limelight {
     }
 
     public void switchToExactHivePipeline() {
-        switch (Blackboard.getAlliance()) {
+        switch (AllianceStorage.getAlliance()) {
             case RED:
                 if (BotposeStorage.botpose.y() > 70.5) {
                     setPipeline(RED_SCORING_PIPELINE);

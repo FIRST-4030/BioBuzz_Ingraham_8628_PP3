@@ -21,7 +21,7 @@ public class ArmHinge {
     public static final double MAX_ANGLE_DEG = 125.0;  // TODO: Check angle at 29" arm height again
 
     public static final double COLLECTING_ARM_ANGLE_DEG = 50.0;
-    public static final double AIMING_ARM_ANGLE_DEG = 118.0;
+    public static final double AIMING_ARM_ANGLE_DEG = 110.0;
     public static final double FLOWER_ARM_ANGLE_DEG = 125.0;
 
     public static final double ANGLE_TOLERANCE = 10;

@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.IMU;
 
-import org.firstinspires.ftc.generalUtilities.Blackboard;
+import org.firstinspires.ftc.teamcode.Robot.AllianceStorage;
 import org.firstinspires.ftc.teamcode.Hardware.Chassis;
 import org.firstinspires.ftc.teamcode.Hardware.ControlHub;
 import org.firstinspires.ftc.teamcode.Hardware.DoubleMotorFlywheel;
@@ -41,7 +41,7 @@ public class FlywheelTestOp extends OpMode {
     public void init_loop() {
         limelight.updateData(); // This line is vital, and should be called first in the loop
         controlHub.processBotIdentificationTelemetry(telemetry);
-        Blackboard.initLoopProcess(telemetry, gamepad1);
+        AllianceStorage.initLoopProcess(telemetry, gamepad1);
     }
 
     public void start() {
@@ -53,22 +53,26 @@ public class FlywheelTestOp extends OpMode {
         limelight.updateData(); // This line is vital, and should be called first in the loop
         flywheel.setTargetRPM(targetVelocity);
 
-        flywheel.setControllerValues(kP, kVelocity, 56, 50, true);
+        flywheel.setControllerValues(kP, kVelocity, 28, 100, true);
 
         flywheel.updatePower();
 
-        if (gamepad1.dpadUpWasPressed()) {
+        if (gamepad1.leftBumperWasPressed()) {
             leftStickMode = false;
             targetVelocity += 100;
-        } else if (gamepad1.dpadDownWasPressed()) {
+        } else if (gamepad1.rightBumperWasPressed()) {
             leftStickMode = false;
             targetVelocity -= 100;
+        }
+
+        if (gamepad1.dpadUpWasPressed()) {
+            kVelocity += 0.000001;
+        } else if (gamepad1.dpadDownWasPressed()) {
+            kVelocity -= 0.000001;
         } else if (gamepad1.dpadRightWasPressed()) {
             kP += 0.0001;
-//            kVelocity += 0.000001;
         } else if (gamepad1.dpadLeftWasPressed()) {
             kP -= 0.0001;
-//            kVelocity -= 0.000001;
         }
 
         if (gamepad1.left_stick_x != 0) {
