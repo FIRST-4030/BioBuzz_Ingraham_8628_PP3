@@ -21,7 +21,7 @@ import org.firstinspires.ftc.teamcode.pedro.Poses;
 
 import java.util.Locale;
 
-@com.qualcomm.robotcore.eventloop.opmode.Autonomous(name="Near Garden (tip + park)")
+@com.qualcomm.robotcore.eventloop.opmode.Autonomous(name="Near Garden Only (tip + park)")
 public class NearGardenFullAuto extends RobotOpMode {
 
     @Override
@@ -47,8 +47,10 @@ public class NearGardenFullAuto extends RobotOpMode {
                         shoot(),
 
                         collectGarden(),
-                        raiseArmToCheckHive(),
-                        goToHiveNearGarden(),
+                        parallel(
+                                goToHiveNearGarden(),
+                                waitMs(500).then(raiseArmToCheckHive())
+                        ),
                         waitUntilSeesHiveNearGarden(),
                         waitMs(500),
                         shoot(),
@@ -235,6 +237,7 @@ public class NearGardenFullAuto extends RobotOpMode {
                 raiseArmAndTakeAim(),
                 infinite(() -> {
                     robot.lockOntoHiveWhileStill();
+                    robot.limelight.switchToExactHivePipeline();
                     robot.shooter.doDistanceSpecificShootRPM();
                     if (robot.isReadyToShoot()) {
                         robot.gate.open();

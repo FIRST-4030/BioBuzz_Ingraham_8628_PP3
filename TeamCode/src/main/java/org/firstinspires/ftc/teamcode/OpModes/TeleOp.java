@@ -5,6 +5,7 @@ import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
+import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.ivy.Command;
 
 import org.firstinspires.ftc.teamcode.Robot.AllianceStorage;
@@ -67,6 +68,12 @@ public class TeleOp extends RobotOpMode {
 
 //        if (gamepad1.dpadUpWasPressed()) setUpForFlower().schedule();
         if (gamepad1.dpadUpWasPressed()) raiseArmAndTakeAim().schedule();
+
+        if (gamepad1.dpadDownWasPressed()) {
+            robot.follower.setPose(Poses.originCorner);
+            ManualDrive.driveOrHold(robot.follower,
+                    0.5, 0.5, 0.5);
+        }
 
         super.loop();
         handleTelemetry();

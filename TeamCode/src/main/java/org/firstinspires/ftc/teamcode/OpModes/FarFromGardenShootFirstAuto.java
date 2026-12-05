@@ -20,7 +20,7 @@ import org.firstinspires.ftc.teamcode.pedro.Poses;
 
 import java.util.Locale;
 
-@com.qualcomm.robotcore.eventloop.opmode.Autonomous(name="Far From Garden (Flower, then tip)")
+@com.qualcomm.robotcore.eventloop.opmode.Autonomous(name="Far From Garden (cycle + park)")
 public class FarFromGardenShootFirstAuto extends RobotOpMode {
 
     @Override
@@ -42,8 +42,8 @@ public class FarFromGardenShootFirstAuto extends RobotOpMode {
 
         sequential(
                 sequential(
-                        goToHiveFromStart(),
-                        shoveOutFlowerPollenHaphazardly(),
+//                        goToHiveFromStart(),
+//                        shoveOutFlowerPollenHaphazardly(),
 
                         goToHiveFromStart(),
                         raiseArmToCheckHive(),
@@ -52,8 +52,10 @@ public class FarFromGardenShootFirstAuto extends RobotOpMode {
                         shoot(),
 
                         lowerArmAndStopCollecting(),
+                        goToStart(),
                         waitUntil(() -> false) // Just sit and wait
                 ).until(() -> getRuntime() > 25),
+                goToHiveFromStart(),
                 parallel(
                         parkFromFarFromGarden(),
                         waitMs(200).then(lowerArmAndStopCollecting())
@@ -133,6 +135,13 @@ public class FarFromGardenShootFirstAuto extends RobotOpMode {
 
     Command shoot() {
         return deadline(waitMs(3000), infiniteAimAndShoot());
+    }
+
+    Command goToStart() {
+        return follow(
+                robot.follower,
+                line(Poses.hiveFarFromGarden, Poses.farFromGardenStartingPose)
+                        .linear(Poses.hiveFarFromGarden, Poses.farFromGardenStartingPose));
     }
 
     Command goToHiveFromStart() {
@@ -271,6 +280,7 @@ public class FarFromGardenShootFirstAuto extends RobotOpMode {
                 raiseArmAndTakeAim(),
                 infinite(() -> {
                     robot.lockOntoHiveWhileStill();
+                    robot.limelight.switchToExactHivePipeline();
                     robot.shooter.doDistanceSpecificShootRPM();
                     if (robot.isReadyToShoot()) {
                         robot.gate.open();

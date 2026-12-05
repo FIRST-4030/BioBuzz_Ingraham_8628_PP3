@@ -7,7 +7,7 @@ public class Gate {
 
     public Servo servo;
 
-    private static final double SERVO_CLOSED_POSITION = 0.75;
+    private static final double SERVO_CLOSED_POSITION = 0.60;
     private static final double SERVO_OPEN_POSITION = 0.15;
 
     public Gate(HardwareMap hardwareMap) {

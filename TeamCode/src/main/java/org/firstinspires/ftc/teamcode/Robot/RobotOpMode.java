@@ -14,6 +14,7 @@ public abstract class RobotOpMode extends OpMode {
     public void init() {
         Scheduler.reset();
         robot = new Robot(this);
+        robot.gate.close();
 
         schedule(
                 robot.limelight.periodic(),

@@ -64,7 +64,7 @@ public class Robot {
     public void lockedOntoHiveArcadeDrive(Gamepad gamepad) {
         if (limelight.resultHasGoodTargets()) {
             ManualDrive.driveOrHold(follower,
-                    -gamepad.left_stick_y, -gamepad.left_stick_x, limelight.getXError() * -0.03);
+                    -gamepad.left_stick_y, -gamepad.left_stick_x, limelight.getXError() * -0.03 + gamepad.left_stick_x * 0.3);
         } else {
             arcadeDrive(gamepad);
         }
