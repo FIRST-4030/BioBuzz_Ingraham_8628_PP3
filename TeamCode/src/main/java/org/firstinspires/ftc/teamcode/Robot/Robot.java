@@ -46,7 +46,7 @@ public class Robot {
         chassis = new Chassis(hardwareMap, controlHub);
         follower = controlHub.createRobotSpecificFollower();
 
-        shooter = new Shooter(hardwareMap);
+        shooter = new Shooter(hardwareMap, limelight);
         flipper = new Flipper(hardwareMap);
         gate = new Gate(hardwareMap);
         armHinge = new ArmHinge(hardwareMap, limelight);

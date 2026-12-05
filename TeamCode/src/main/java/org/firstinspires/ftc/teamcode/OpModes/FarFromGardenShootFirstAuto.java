@@ -271,6 +271,7 @@ public class FarFromGardenShootFirstAuto extends RobotOpMode {
                 raiseArmAndTakeAim(),
                 infinite(() -> {
                     robot.lockOntoHiveWhileStill();
+                    robot.shooter.doDistanceSpecificShootRPM();
                     if (robot.isReadyToShoot()) {
                         robot.gate.open();
                         robot.flipper.doShootRPM();

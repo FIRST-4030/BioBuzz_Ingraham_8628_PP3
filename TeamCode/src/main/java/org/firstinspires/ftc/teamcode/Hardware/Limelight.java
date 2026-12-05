@@ -38,11 +38,11 @@ public class Limelight {
     public static final int RED_BOTH_PIPELINE = 0;
     public static final int BLUE_BOTH_PIPELINE = 1;
 
-    public static final int RED_SCORING_PIPELINE = 2;
-    public static final int RED_AUDIENCE_PIPELINE = 3;
+    public static final int RED_AUDIENCE_PIPELINE = 2;
+    public static final int RED_SCORING_PIPELINE = 3;
 
-    public static final int BLUE_AUDIENCE_PIPELINE = 4;
-    public static final int BLUE_SCORING_PIPELINE = 5;
+    public static final int BLUE_SCORING_PIPELINE = 4;
+    public static final int BLUE_AUDIENCE_PIPELINE = 5;
 
     public static final int POLLEN_PIPELINE = 6;
     public static final int ALL_HIVES_PIPELINE = 7; // TODO: Make this!!!!!!!!!!!!!!
@@ -73,22 +73,22 @@ public class Limelight {
             case 31:
             case 32:
             case 33:
-                return HiveCell.RED_AUDIENCE;
+                return HiveCell.RED_SCORING;
             case 34:
             case 35:
             case 36:
             case 37:
-                return HiveCell.RED_SCORING;
+                return HiveCell.RED_AUDIENCE;
             case 38:
             case 39:
             case 40:
             case 41:
-                return HiveCell.BLUE_SCORING;
+                return HiveCell.BLUE_AUDIENCE;
             case 42:
             case 43:
             case 44:
             case 45:
-                return HiveCell.BLUE_AUDIENCE;
+                return HiveCell.BLUE_SCORING;
             default:
                 return HiveCell.NONE;
         }
@@ -224,7 +224,6 @@ public class Limelight {
         if (resultHasGoodTargets()) {
             return (Math.abs(internalLatestResult.getTx()) < X_ERROR_THRESHOLD &&
                     Math.abs(internalLatestResult.getTy()) < Y_ERROR_THRESHOLD
-//                    internalLatestResult.getTa() > 0.01 // TODO: TUNE THIS FOR DISTANCE CHECKING FOR AIMING!!!!
             );
         } else {
             return false;

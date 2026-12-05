@@ -235,6 +235,7 @@ public class NearGardenFullAuto extends RobotOpMode {
                 raiseArmAndTakeAim(),
                 infinite(() -> {
                     robot.lockOntoHiveWhileStill();
+                    robot.shooter.doDistanceSpecificShootRPM();
                     if (robot.isReadyToShoot()) {
                         robot.gate.open();
                         robot.flipper.doShootRPM();

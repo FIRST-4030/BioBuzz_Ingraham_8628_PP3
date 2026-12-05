@@ -12,6 +12,7 @@ import org.firstinspires.ftc.teamcode.Robot.BotposeStorage;
 import org.firstinspires.ftc.teamcode.Hardware.Limelight;
 import org.firstinspires.ftc.teamcode.Hardware.Shooter;
 import org.firstinspires.ftc.teamcode.Robot.RobotOpMode;
+import org.firstinspires.ftc.teamcode.pedro.Poses;
 
 import java.util.Locale;
 
@@ -29,13 +30,22 @@ public class TeleOp extends RobotOpMode {
     public void init_loop() {
         robot.controlHub.processBotIdentificationTelemetry(robot.telemetry);
         AllianceStorage.initLoopProcess(robot.telemetry, gamepad1);
+
+        robot.telemetry.addLine();
+        robot.telemetry.addData("Follower x", BotposeStorage.botpose.x());
+        robot.telemetry.addData("Follower y", BotposeStorage.botpose.y());
+        telemetry.addLine( "^^^ RB + Y: Reset to bottom-left corner ^^^");
+
+        if (gamepad1.right_bumper && gamepad1.yWasPressed()) {
+            robot.follower.setPose(Poses.originCorner);
+        }
+
         super.init_loop();
     }
 
     @Override
     public void start() {
         super.start();
-//        robot.follower.setPose(Poses.nearGardenStartingPose);
         lowerArmAndStopCollecting().schedule();
     }
 
@@ -58,16 +68,6 @@ public class TeleOp extends RobotOpMode {
 //        if (gamepad1.dpadUpWasPressed()) setUpForFlower().schedule();
         if (gamepad1.dpadUpWasPressed()) raiseArmAndTakeAim().schedule();
 
-        if (gamepad1.dpadLeftWasPressed()) {
-            Shooter.GENERAL_SHOOT_RPM -= 50;
-            if (aiming) robot.shooter.doGeneralShootRPM();
-        }
-
-        if (gamepad1.dpadRightWasPressed()) {
-            Shooter.GENERAL_SHOOT_RPM += 50;
-            if (aiming) robot.shooter.doGeneralShootRPM();
-        }
-
         super.loop();
         handleTelemetry();
     }
@@ -85,7 +85,6 @@ public class TeleOp extends RobotOpMode {
         robot.telemetry.addData("Can see red scoring", robot.limelight.canSeeHiveCell(Limelight.HiveCell.RED_SCORING));
         robot.telemetry.addData("Can see blue scoring", robot.limelight.canSeeHiveCell(Limelight.HiveCell.BLUE_SCORING));
         robot.telemetry.addData("Distance to hive (CM)", robot.limelight.getDistanceCMFromHive());
-        robot.telemetry.addData("Shooter rpm", Shooter.GENERAL_SHOOT_RPM);
 
         robot.telemetry.addLine("-------");
         robot.telemetry.addData("Follower x", BotposeStorage.botpose.x());
@@ -107,7 +106,11 @@ public class TeleOp extends RobotOpMode {
         robot.telemetry.addData("Ready to shoot?", robot.isReadyToShoot());
 
         robot.telemetry.addLine();
-        robot.telemetry.addData("Pipeline", robot.limelight.getCurrentPipelineName());
+        if (robot.limelight.latestStatusIsValid()) {
+            robot.telemetry.addData("Pipeline", robot.limelight.getCurrentPipelineName());
+        } else {
+            robot.telemetry.addLine("!!! Limelight is unresponsive! may be disconnected");
+        }
 
         robot.telemetry.addLine();
         if (robot.limelight.resultHasGoodTargets()) {
@@ -184,6 +187,7 @@ public class TeleOp extends RobotOpMode {
                 raiseArmAndTakeAim(),
                 infinite(() -> {
                     robot.limelight.switchToExactHivePipeline();
+                    robot.shooter.doDistanceSpecificShootRPM();
                     if (robot.isReadyToShoot()) {
                         robot.gate.open();
                         robot.flipper.doShootRPM();
