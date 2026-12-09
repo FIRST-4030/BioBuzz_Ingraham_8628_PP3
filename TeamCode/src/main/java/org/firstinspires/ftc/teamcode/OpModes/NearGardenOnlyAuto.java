@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.OpModes;
 
 import static com.pedropathing.api.Paths.curve;
 import static com.pedropathing.api.Paths.line;
-import static com.pedropathing.ivy.commands.Commands.conditional;
 import static com.pedropathing.ivy.commands.Commands.infinite;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
@@ -22,7 +21,7 @@ import org.firstinspires.ftc.teamcode.pedro.Poses;
 import java.util.Locale;
 
 @com.qualcomm.robotcore.eventloop.opmode.Autonomous(name="Near Garden Only (tip + park)")
-public class NearGardenFullAuto extends RobotOpMode {
+public class NearGardenOnlyAuto extends RobotOpMode {
 
     @Override
     public void init() {
@@ -124,13 +123,6 @@ public class NearGardenFullAuto extends RobotOpMode {
                 robot.follower,
                 line(Poses.nearGardenParkSetup, Poses.nearGardenPark)
                         .linear(Poses.nearGardenParkSetup, Poses.nearGardenPark));
-    }
-
-    Command parkFromFarFromGarden() {
-        return follow(
-                robot.follower,
-                line(Poses.farFromGardenParkSetup, Poses.farFromGardenPark)
-                        .linear(Poses.farFromGardenParkSetup, Poses.farFromGardenPark));
     }
 
     Command shoot() {

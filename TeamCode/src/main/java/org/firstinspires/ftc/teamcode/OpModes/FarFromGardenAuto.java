@@ -21,7 +21,7 @@ import org.firstinspires.ftc.teamcode.pedro.Poses;
 import java.util.Locale;
 
 @com.qualcomm.robotcore.eventloop.opmode.Autonomous(name="Far From Garden (cycle + park)")
-public class FarFromGardenShootFirstAuto extends RobotOpMode {
+public class FarFromGardenAuto extends RobotOpMode {
 
     @Override
     public void init() {
@@ -52,12 +52,11 @@ public class FarFromGardenShootFirstAuto extends RobotOpMode {
                         shoot(),
 
                         lowerArmAndStopCollecting(),
-                        goToStart(),
+                        goToCorner(),
                         waitUntil(() -> false) // Just sit and wait
                 ).until(() -> getRuntime() > 25),
-                goToHiveFromStart(),
                 parallel(
-                        parkFromFarFromGarden(),
+                        parkFromCorner(),
                         waitMs(200).then(lowerArmAndStopCollecting())
                 )
         ).schedule();
@@ -126,15 +125,24 @@ public class FarFromGardenShootFirstAuto extends RobotOpMode {
                         .linear(Poses.nearGardenParkSetup, Poses.nearGardenPark));
     }
 
-    Command parkFromFarFromGarden() {
-        return follow(
-                robot.follower,
-                line(Poses.farFromGardenParkSetup, Poses.farFromGardenPark)
-                        .linear(Poses.farFromGardenParkSetup, Poses.farFromGardenPark));
+    Command parkFromCorner() {
+        return sequential(
+                follow(
+                        robot.follower,
+                        line(Poses.farCorner, Poses.farFromGardenPark)
+                                .linear(Poses.farFromGardenParkSetup, Poses.farFromGardenPark))
+        );
     }
 
     Command shoot() {
         return deadline(waitMs(3000), infiniteAimAndShoot());
+    }
+
+    Command goToCorner() {
+        return follow(
+                robot.follower,
+                line(Poses.hiveFarFromGarden, Poses.farCorner)
+                        .linear(Poses.hiveFarFromGarden, Poses.farCorner));
     }
 
     Command goToStart() {

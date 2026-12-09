@@ -1,7 +1,7 @@
-package org.firstinspires.ftc.teamcode.OpModes;
 
 import static com.pedropathing.api.Paths.curve;
 import static com.pedropathing.api.Paths.line;
+import static com.pedropathing.ivy.commands.Commands.conditional;
 import static com.pedropathing.ivy.commands.Commands.infinite;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
@@ -41,17 +41,33 @@ public class NearGardenHelpingAuto extends RobotOpMode {
         robot.follower.setPose(Poses.nearGardenStartingPose);
 
         sequential(
-                sequential(
-                        goToHiveFromStart(),
-                        shoot(),
+                goToHiveFromStart(),
+                shoot(),
 
-                        collectGarden(),
-                        goToHelpingHive(),
-                        shoot(),
-
-                        lowerArmAndStopCollecting(),
-                        parkFromHelping(),
-                        waitMs(200).then(lowerArmAndStopCollecting())
+                collectGarden(),
+                parallel(
+                        goToHiveNearGarden(),
+                        waitMs(500).then(raiseArmToCheckHive())
+                ),
+                waitMs(1000),
+                conditional(
+                        () -> robot.limelight.canSeeHiveCell(Limelight.HiveCell.BLUE_SCORING) ||
+                                robot.limelight.canSeeHiveCell(Limelight.HiveCell.RED_AUDIENCE),
+                        sequential(
+                                shoot(),
+                                lowerArmAndStopCollecting(),
+                                parkFromNearGarden()
+                        ),
+                        sequential(
+                                lowerArmAndStopCollecting(),
+                                goToHelpingHive(),
+                                goToHiveFarFromGarden(),
+                                shoot(),
+                                goToHelpingHiveFromDeadOn(),
+                                lowerArmAndStopCollecting(),
+                                parkFromHelping(),
+                                waitMs(200).then(lowerArmAndStopCollecting())
+                        )
                 )
         ).schedule();
     }
@@ -125,6 +141,13 @@ public class NearGardenHelpingAuto extends RobotOpMode {
                         .linear(Poses.nearGardenHelpingHiveSetup, Poses.nearGardenHelpingHive));
     }
 
+    Command goToHelpingHiveFromDeadOn() {
+        return follow(
+                robot.follower,
+                line(Poses.hiveFarFromGarden, Poses.nearGardenHelpingHive)
+                        .linear(Poses.hiveFarFromGarden, Poses.nearGardenHelpingHive));
+    }
+
     Command parkFromHelping() {
         return sequential(
                 follow(
@@ -159,8 +182,8 @@ public class NearGardenHelpingAuto extends RobotOpMode {
     Command goToHiveFarFromGarden() {
         return follow(
                 robot.follower,
-                line(Poses.hiveNearGarden, Poses.hiveFarFromGarden)
-                        .linear(Poses.hiveFarFromGarden, Poses.hiveFarFromGarden)); // Turn around first
+                line(Poses.nearGardenHelpingHive, Poses.hiveFarFromGarden)
+                        .linear(Poses.nearGardenHelpingHive, Poses.hiveFarFromGarden)); // Turn around first
     }
 
     Command collectGarden() {

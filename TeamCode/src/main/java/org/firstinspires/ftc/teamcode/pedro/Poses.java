@@ -22,6 +22,7 @@ public class Poses {
     private static final PoseFactory p = PoseFactory.degrees();
 
     public static final Pose originCorner = p.of(8, 8, 90);
+    public static final Pose farCorner = p.of(8, 133, 270);
 
     public static final Pose nearGardenStartingPose = p.of(58, 6, 90);
     public static final Pose farFromGardenStartingPose = p.of(58, 133, 270);
@@ -35,11 +36,11 @@ public class Poses {
     public static final Pose nearGardenParkSetup = p.of(25, 35, 90);
     public static final Pose nearGardenPark = p.of(12, 94, 90);
 
-    public static final Pose farFromGardenParkSetup = p.of(25, 35, 90);
-    public static final Pose farFromGardenPark = p.of(12, 113, 0);
+    public static final Pose farFromGardenParkSetup = p.of(25, 115, 270);
+    public static final Pose farFromGardenPark = p.of(12, 115, 0);
 
-    public static final Pose nearGardenHelpingHiveSetup = p.of(23, 35, -40);
-    public static final Pose nearGardenHelpingHive = p.of(28, 120, -40);
+    public static final Pose nearGardenHelpingHiveSetup = p.of(33, 30, 270);
+    public static final Pose nearGardenHelpingHive = p.of(33, 120, 280);
 
     public static final Pose nearGardenFlowerSetup = p.of(50, 123, 113);
     public static final Pose nearGardenFlowerSetupControlPoint = p.of(40, 120, 113);
