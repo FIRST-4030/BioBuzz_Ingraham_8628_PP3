@@ -54,7 +54,7 @@ public class Limelight {
     // Used so that we only switch pipelines once the last requested pipeline has been successfully
     // switched to
     private int lastRequestedPipeline = -1;
-    private final ElapsedTime timeSinceLastPipelineSwitch = new ElapsedTime();
+    private final ElapsedTime timeSinceLastPipelineRequest = new ElapsedTime();
 
     public Limelight(HardwareMap hardwareMap) {
         limelight3A = hardwareMap.get(Limelight3A.class, "limelight");
@@ -65,6 +65,10 @@ public class Limelight {
     public void updateData() {
         internalLatestResult = limelight3A.getLatestResult();
         internalLatestStatus = limelight3A.getStatus();
+
+//        if (!limelightPipelineIsCurrent()) return;
+        if (getCurrentPipelineID() == lastRequestedPipeline) return;
+        limelight3A.pipelineSwitch(lastRequestedPipeline);
     }
 
     public HiveCell getHiveCellFromTagID(int tagID) {
@@ -132,7 +136,7 @@ public class Limelight {
         if (getCurrentPipelineID() == -1) return false;
         if (lastRequestedPipeline == -1) return true;
         // If 1.0 second has passed since the switch request, treat it as timed out to allow retry
-        if (timeSinceLastPipelineSwitch.seconds() > 1.0) return true;
+        if (timeSinceLastPipelineRequest.seconds() > 1.0) return true;
         return lastRequestedPipeline == getCurrentPipelineID();
     }
 
@@ -261,17 +265,11 @@ public class Limelight {
 
     public void setPipeline(int pipelineID) {
         lastRequestedPipeline = pipelineID;
-
-        if (!limelightPipelineIsCurrent()) return;
-        timeSinceLastPipelineSwitch.reset();
-
-        if (getCurrentPipelineID() == pipelineID) return;
-
-        limelight3A.pipelineSwitch(pipelineID);
+        timeSinceLastPipelineRequest.reset();
     }
 
-    public ElapsedTime getTimeSinceLastPipelineSwitch() {
-        return timeSinceLastPipelineSwitch;
+    public ElapsedTime getTimeSinceLastPipelineRequest() {
+        return timeSinceLastPipelineRequest;
     }
 
     public LLResult getLatestResult() {

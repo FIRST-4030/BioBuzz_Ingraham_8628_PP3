@@ -138,6 +138,7 @@ public class TeleOp extends RobotOpMode {
             robot.shooter.stop();
             robot.flipper.doCollectRPM();
             robot.gate.close();
+            robot.limelight.switchToPollenCollectingPipeline();
         }).requiring(robot.chassis, robot.armHinge, robot.shooter, robot.flipper, robot.gate);
     }
 
@@ -148,6 +149,7 @@ public class TeleOp extends RobotOpMode {
             robot.shooter.stop();
             robot.flipper.stop();
             robot.gate.close();
+            robot.limelight.switchToPollenCollectingPipeline();
         }).requiring(robot.chassis, robot.armHinge, robot.shooter, robot.flipper, robot.gate);
     }
 
