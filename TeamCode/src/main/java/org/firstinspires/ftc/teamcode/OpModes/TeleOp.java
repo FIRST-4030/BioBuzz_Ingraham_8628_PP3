@@ -11,7 +11,6 @@ import com.pedropathing.ivy.Command;
 import org.firstinspires.ftc.teamcode.Robot.AllianceStorage;
 import org.firstinspires.ftc.teamcode.Robot.BotposeStorage;
 import org.firstinspires.ftc.teamcode.Hardware.Limelight;
-import org.firstinspires.ftc.teamcode.Hardware.Shooter;
 import org.firstinspires.ftc.teamcode.Robot.RobotOpMode;
 import org.firstinspires.ftc.teamcode.pedro.Poses;
 
@@ -38,7 +37,7 @@ public class TeleOp extends RobotOpMode {
         telemetry.addLine( "^^^ RB + Y: Reset to bottom-left corner ^^^");
 
         if (gamepad1.right_bumper && gamepad1.yWasPressed()) {
-            robot.follower.setPose(Poses.originCorner);
+            robot.follower.setPose(Poses.rightCorner);
         }
 
         super.init_loop();
@@ -58,22 +57,15 @@ public class TeleOp extends RobotOpMode {
             robot.arcadeDrive(gamepad1);
         }
 
-        if (gamepad1.rightTriggerWasPressed()) infiniteAimAndShoot().schedule();
-
         if (gamepad1.rightBumperWasPressed()) lowerArmAndCollect().schedule();
-
+        if (gamepad1.rightTriggerWasPressed()) infiniteAimAndShoot().schedule();
         if (gamepad1.leftBumperWasPressed()) lowerArmAndStopCollecting().schedule();
-
         if (gamepad1.leftTriggerWasPressed()) ejectSequence().schedule();
 
-//        if (gamepad1.dpadUpWasPressed()) setUpForFlower().schedule();
-        if (gamepad1.dpadUpWasPressed()) raiseArmAndTakeAim().schedule();
+        if (gamepad1.startWasPressed()) raiseArmAndTakeAim().schedule();
 
-        if (gamepad1.dpadDownWasPressed()) {
-            robot.follower.setPose(Poses.originCorner);
-            ManualDrive.driveOrHold(robot.follower,
-                    0.5, 0.5, 0.5);
-        }
+        if (gamepad1.dpadDownWasPressed()) resetPoseToRightCorner().schedule();
+        if (gamepad1.dpadUpWasPressed()) resetPoseToLeftCorner().schedule();
 
         super.loop();
         handleTelemetry();
@@ -131,6 +123,22 @@ public class TeleOp extends RobotOpMode {
 
     // --- Ivy ---
 
+    Command resetPoseToLeftCorner() {
+        return instant(() -> {
+            robot.follower.setPose(Poses.leftCorner);
+            ManualDrive.driveOrHold(robot.follower,
+                    0.1, 0.1, 0.1); // Disgusting but it works
+        }).requiring(robot.follower);
+    }
+
+    Command resetPoseToRightCorner() {
+        return instant(() -> {
+            robot.follower.setPose(Poses.rightCorner);
+            ManualDrive.driveOrHold(robot.follower,
+                    0.1, 0.1, 0.1);
+        }).requiring(robot.follower);
+    }
+
     Command lowerArmAndCollect() {
         return instant(() -> {
             aiming = false;
@@ -139,7 +147,7 @@ public class TeleOp extends RobotOpMode {
             robot.flipper.doCollectRPM();
             robot.gate.close();
             robot.limelight.switchToPollenCollectingPipeline();
-        }).requiring(robot.chassis, robot.armHinge, robot.shooter, robot.flipper, robot.gate);
+        }).requiring(robot.armHinge, robot.shooter, robot.flipper, robot.gate);
     }
 
     Command lowerArmAndStopCollecting() {
@@ -150,7 +158,7 @@ public class TeleOp extends RobotOpMode {
             robot.flipper.stop();
             robot.gate.close();
             robot.limelight.switchToPollenCollectingPipeline();
-        }).requiring(robot.chassis, robot.armHinge, robot.shooter, robot.flipper, robot.gate);
+        }).requiring(robot.armHinge, robot.shooter, robot.flipper, robot.gate);
     }
 
     Command ejectSequence() {
@@ -167,17 +175,7 @@ public class TeleOp extends RobotOpMode {
                     robot.flipper.doEjectRPM();
                     robot.gate.open();
                 })
-        ).requiring(robot.chassis, robot.armHinge, robot.shooter, robot.flipper, robot.gate);
-    }
-
-    Command setUpForFlower() {
-        return instant(() -> {
-            aiming = false;
-            robot.armHinge.moveToFlowerPosition();
-            robot.shooter.stop();
-            robot.flipper.stop();
-            robot.gate.close();
-        }).requiring(robot.chassis, robot.armHinge, robot.shooter, robot.flipper, robot.gate);
+        ).requiring(robot.armHinge, robot.shooter, robot.flipper, robot.gate);
     }
 
     Command raiseArmAndTakeAim() {
@@ -188,7 +186,7 @@ public class TeleOp extends RobotOpMode {
             robot.flipper.stop();
             robot.gate.close();
             robot.limelight.switchToAllianceHivePipeline();
-        }).requiring(robot.chassis, robot.armHinge, robot.shooter, robot.flipper, robot.gate);
+        }).requiring(robot.armHinge, robot.shooter, robot.flipper, robot.gate);
     }
 
     Command infiniteAimAndShoot() {
@@ -205,6 +203,6 @@ public class TeleOp extends RobotOpMode {
                         robot.flipper.stop();
                     }
                 })
-        ).requiring(robot.chassis, robot.armHinge, robot.shooter, robot.flipper, robot.gate);
+        ).requiring(robot.follower, robot.armHinge, robot.shooter, robot.flipper, robot.gate);
     }
 }

@@ -6,10 +6,8 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.IMU;
 
 import org.firstinspires.ftc.teamcode.Robot.AllianceStorage;
-import org.firstinspires.ftc.teamcode.Hardware.Chassis;
 import org.firstinspires.ftc.teamcode.Hardware.ControlHub;
 import org.firstinspires.ftc.teamcode.Hardware.DoubleMotorFlywheel;
-import org.firstinspires.ftc.teamcode.Hardware.Flywheel;
 import org.firstinspires.ftc.teamcode.Hardware.Limelight;
 
 @TeleOp(name = "Shooter Flywheel TestOp", group="Util")
@@ -19,7 +17,6 @@ public class FlywheelTestOp extends OpMode {
 
     IMU imu;
     Limelight limelight;
-    Chassis chassis;
     DoubleMotorFlywheel flywheel;
 
     double targetVelocity = 0;
@@ -34,7 +31,6 @@ public class FlywheelTestOp extends OpMode {
 
         imu = hardwareMap.get(IMU.class, "imu");
         limelight = new Limelight(hardwareMap);
-        chassis = new Chassis(hardwareMap, controlHub);
         flywheel = new DoubleMotorFlywheel(hardwareMap, "shooter", "shooter_2", DcMotorSimple.Direction.REVERSE, DcMotorSimple.Direction.FORWARD);
     }
 

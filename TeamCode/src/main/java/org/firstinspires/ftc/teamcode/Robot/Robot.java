@@ -1,7 +1,5 @@
 package org.firstinspires.ftc.teamcode.Robot;
 
-import static com.pedropathing.ivy.pedro.PedroCommands.hold;
-
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -12,7 +10,6 @@ import com.qualcomm.robotcore.hardware.IMU;
 import org.firstinspires.ftc.generalUtilities.RunningAverageArray;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Hardware.ArmHinge;
-import org.firstinspires.ftc.teamcode.Hardware.Chassis;
 import org.firstinspires.ftc.teamcode.Hardware.ControlHub;
 import org.firstinspires.ftc.teamcode.Hardware.Flipper;
 import org.firstinspires.ftc.teamcode.Hardware.Gate;
@@ -26,7 +23,6 @@ public class Robot {
     public final ControlHub controlHub;
     public final IMU imu;
     public final Limelight limelight;
-    public final Chassis chassis;
     public final Follower follower;
 
     public final Shooter shooter;
@@ -43,7 +39,6 @@ public class Robot {
         controlHub = new ControlHub(hardwareMap);
         imu = hardwareMap.get(IMU.class, "imu");
         limelight = new Limelight(hardwareMap);
-        chassis = new Chassis(hardwareMap, controlHub);
         follower = controlHub.createRobotSpecificFollower();
 
         shooter = new Shooter(hardwareMap, limelight);

@@ -2,10 +2,10 @@ package org.firstinspires.ftc.teamcode.OpModes;
 
 import static com.pedropathing.api.Paths.curve;
 import static com.pedropathing.api.Paths.line;
+import static com.pedropathing.ivy.commands.Commands.conditional;
 import static com.pedropathing.ivy.commands.Commands.infinite;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
-import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.deadline;
 import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
@@ -13,15 +13,15 @@ import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
 import com.pedropathing.ivy.Command;
 
-import org.firstinspires.ftc.teamcode.Robot.AllianceStorage;
 import org.firstinspires.ftc.teamcode.Hardware.Limelight;
+import org.firstinspires.ftc.teamcode.Robot.AllianceStorage;
 import org.firstinspires.ftc.teamcode.Robot.RobotOpMode;
 import org.firstinspires.ftc.teamcode.pedro.Poses;
 
 import java.util.Locale;
 
-@com.qualcomm.robotcore.eventloop.opmode.Autonomous(name="Near Garden Only (tip + park)")
-public class NearGardenOnlyAuto extends RobotOpMode {
+@com.qualcomm.robotcore.eventloop.opmode.Autonomous(name="Right side; helping left side")
+public class RightSideHelpingAuto extends RobotOpMode {
 
     @Override
     public void init() {
@@ -38,27 +38,36 @@ public class NearGardenOnlyAuto extends RobotOpMode {
     @Override
     public void start() {
         super.start();
-        robot.follower.setPose(Poses.nearGardenStartingPose);
+        robot.follower.setPose(Poses.rightStartingPose);
 
         sequential(
-                sequential(
-                        goToHiveFromStart(),
-                        shoot(),
+                goToHiveFromStart(),
+                shoot(),
 
-                        collectGarden(),
-                        parallel(
-                                goToHiveNearGarden(),
-                                waitMs(500).then(raiseArmToCheckHive())
-                        ),
-                        waitUntilSeesHiveNearGarden(),
-                        waitMs(500),
-                        shoot(),
-                        lowerArmAndStopCollecting(),
-                        waitUntil(() -> false) // Just sit and wait
-                ).until(() -> getRuntime() > 25),
+                collectGarden(),
                 parallel(
-                        parkFromNearGarden(),
-                        waitMs(200).then(lowerArmAndStopCollecting())
+                        goToRightHive(),
+                        waitMs(500).then(raiseArmToCheckHive())
+                ),
+                waitMs(1000),
+                conditional(
+                        () -> robot.limelight.canSeeHiveCell(Limelight.HiveCell.BLUE_SCORING) ||
+                                robot.limelight.canSeeHiveCell(Limelight.HiveCell.RED_AUDIENCE),
+                        sequential(
+                                shoot(),
+                                lowerArmAndStopCollecting(),
+                                parkFromRight()
+                        ),
+                        sequential(
+                                lowerArmAndStopCollecting(),
+                                goToHelpingHive(),
+                                goToLeftHive(),
+                                shoot(),
+                                goToHelpingHiveFromDeadOn(),
+                                lowerArmAndStopCollecting(),
+                                parkFromHelping(),
+                                waitMs(200).then(lowerArmAndStopCollecting())
+                        )
                 )
         ).schedule();
     }
@@ -111,18 +120,38 @@ public class NearGardenOnlyAuto extends RobotOpMode {
 
     // --- Ivy ---
 
-    Command waitUntilSeesHiveNearGarden() {
-        return waitUntil(() ->
-                robot.limelight.canSeeHiveCell(Limelight.HiveCell.BLUE_SCORING) ||
-                        robot.limelight.canSeeHiveCell(Limelight.HiveCell.RED_AUDIENCE)
-        );
-    }
-
-    Command parkFromNearGarden() {
+    Command parkFromRight() {
         return follow(
                 robot.follower,
-                line(Poses.nearGardenParkSetup, Poses.nearGardenPark)
-                        .linear(Poses.nearGardenParkSetup, Poses.nearGardenPark));
+                line(Poses.rightParkSetup, Poses.rightPark)
+                        .linear(Poses.rightParkSetup, Poses.rightPark)).requiring(robot.follower);
+    }
+
+    Command goToHelpingHive() {
+        return follow(
+                robot.follower,
+                line(Poses.helpingLeftHiveSetup, Poses.helpingLeftHive)
+                        .linear(Poses.helpingLeftHiveSetup, Poses.helpingLeftHive)).requiring(robot.follower);
+    }
+
+    Command goToHelpingHiveFromDeadOn() {
+        return follow(
+                robot.follower,
+                line(Poses.leftHive, Poses.helpingLeftHive)
+                        .linear(Poses.leftHive, Poses.helpingLeftHive)).requiring(robot.follower);
+    }
+
+    Command parkFromHelping() {
+        return sequential(
+                follow(
+                        robot.follower,
+                        line(Poses.helpingLeftHive, Poses.rightParkSetup)
+                                .linear(Poses.helpingLeftHive, Poses.rightParkSetup)),
+                follow(
+                        robot.follower,
+                        line(Poses.rightParkSetup, Poses.rightPark)
+                                .linear(Poses.rightParkSetup, Poses.rightPark))
+        ).requiring(robot.follower);
     }
 
     Command shoot() {
@@ -132,22 +161,22 @@ public class NearGardenOnlyAuto extends RobotOpMode {
     Command goToHiveFromStart() {
         return follow(
                 robot.follower,
-                line(Poses.nearGardenStartingPose, Poses.hiveNearGarden)
-                        .linear(Poses.nearGardenStartingPose, Poses.hiveNearGarden));
+                line(Poses.rightStartingPose, Poses.rightHive)
+                        .linear(Poses.rightStartingPose, Poses.rightHive)).requiring(robot.follower);
     }
 
-    Command goToHiveNearGarden() {
+    Command goToRightHive() {
         return follow(
                 robot.follower,
-                line(Poses.gardenCollect, Poses.hiveNearGarden)
-                        .linear(Poses.gardenCollect, Poses.hiveNearGarden));
+                line(Poses.gardenCollect, Poses.rightHive)
+                        .linear(Poses.gardenCollect, Poses.rightHive)).requiring(robot.follower);
     }
 
-    Command goToHiveFarFromGarden() {
+    Command goToLeftHive() {
         return follow(
                 robot.follower,
-                line(Poses.hiveNearGarden, Poses.hiveFarFromGarden)
-                        .linear(Poses.hiveFarFromGarden, Poses.hiveFarFromGarden)); // Turn around first
+                line(Poses.helpingLeftHive, Poses.leftHive)
+                        .linear(Poses.helpingLeftHive, Poses.leftHive)).requiring(robot.follower);
     }
 
     Command collectGarden() {
@@ -155,10 +184,10 @@ public class NearGardenOnlyAuto extends RobotOpMode {
                 lowerArmAndCollect(),
                 follow(
                         robot.follower,
-                        curve(Poses.hiveNearGarden, Poses.controlPointToGarden, Poses.gardenCollect)
+                        curve(Poses.rightHive, Poses.controlPointToGarden, Poses.gardenCollect)
                                 .constant(Poses.gardenCollect)),
                 waitMs(1000)
-        );
+        ).requiring(robot.follower, robot.armHinge, robot.shooter, robot.flipper, robot.gate);
     }
 
     Command lowerArmAndCollect() {
@@ -167,7 +196,7 @@ public class NearGardenOnlyAuto extends RobotOpMode {
             robot.shooter.stop();
             robot.flipper.doCollectRPM();
             robot.gate.close();
-        }).requiring(robot.chassis, robot.armHinge, robot.shooter, robot.flipper, robot.gate);
+        }).requiring(robot.armHinge, robot.shooter, robot.flipper, robot.gate);
     }
 
     Command lowerArmAndStopCollecting() {
@@ -176,32 +205,7 @@ public class NearGardenOnlyAuto extends RobotOpMode {
             robot.shooter.stop();
             robot.flipper.stop();
             robot.gate.close();
-        }).requiring(robot.chassis, robot.armHinge, robot.shooter, robot.flipper, robot.gate);
-    }
-
-    Command ejectSequence() {
-        return sequential(
-                instant(() -> {
-                    robot.armHinge.moveToCollectingPosition();
-                    robot.shooter.stop();
-                    robot.flipper.stop();
-                    robot.gate.close();
-                }),
-                waitUntil(robot.armHinge::isAtTargetAngle),
-                instant(() -> {
-                    robot.flipper.doEjectRPM();
-                    robot.gate.open();
-                })
-        ).requiring(robot.chassis, robot.armHinge, robot.shooter, robot.flipper, robot.gate);
-    }
-
-    Command setUpForFlower() {
-        return instant(() -> {
-            robot.armHinge.moveToFlowerPosition();
-            robot.shooter.stop();
-            robot.flipper.stop();
-            robot.gate.close();
-        }).requiring(robot.chassis, robot.armHinge, robot.shooter, robot.flipper, robot.gate);
+        }).requiring(robot.armHinge, robot.shooter, robot.flipper, robot.gate);
     }
 
     Command raiseArmToCheckHive() {
@@ -211,7 +215,7 @@ public class NearGardenOnlyAuto extends RobotOpMode {
             robot.flipper.stop();
             robot.gate.close();
             robot.limelight.switchToAllianceHivePipeline();
-        }).requiring(robot.chassis, robot.armHinge, robot.shooter, robot.flipper, robot.gate);
+        }).requiring(robot.armHinge, robot.shooter, robot.flipper, robot.gate);
     }
 
     Command raiseArmAndTakeAim() {
@@ -221,7 +225,7 @@ public class NearGardenOnlyAuto extends RobotOpMode {
             robot.flipper.stop();
             robot.gate.close();
             robot.limelight.switchToAllianceHivePipeline();
-        }).requiring(robot.chassis, robot.armHinge, robot.shooter, robot.flipper, robot.gate);
+        }).requiring(robot.armHinge, robot.shooter, robot.flipper, robot.gate);
     }
 
     Command infiniteAimAndShoot() {
@@ -239,6 +243,6 @@ public class NearGardenOnlyAuto extends RobotOpMode {
                         robot.flipper.stop();
                     }
                 })
-        ).requiring(robot.chassis, robot.armHinge, robot.shooter, robot.flipper, robot.gate);
+        ).requiring(robot.follower, robot.armHinge, robot.shooter, robot.flipper, robot.gate);
     }
 }
