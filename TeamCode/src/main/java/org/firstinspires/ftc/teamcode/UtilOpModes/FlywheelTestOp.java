@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.IMU;
 
-import org.firstinspires.ftc.teamcode.Robot.AllianceStorage;
+import org.firstinspires.ftc.teamcode.Bot.AllianceStorage;
 import org.firstinspires.ftc.teamcode.Hardware.ControlHub;
 import org.firstinspires.ftc.teamcode.Hardware.DoubleMotorFlywheel;
 import org.firstinspires.ftc.teamcode.Hardware.Limelight;

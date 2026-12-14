@@ -10,8 +10,8 @@ import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.teamcode.Robot.AllianceStorage;
-import org.firstinspires.ftc.teamcode.Robot.BotposeStorage;
+import org.firstinspires.ftc.teamcode.Bot.AllianceStorage;
+import org.firstinspires.ftc.teamcode.Bot.BotposeStorage;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -8,19 +8,18 @@ import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.deadline;
 import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
-import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
 import com.pedropathing.ivy.Command;
 
-import org.firstinspires.ftc.teamcode.Robot.AllianceStorage;
+import org.firstinspires.ftc.teamcode.Bot.AllianceStorage;
 import org.firstinspires.ftc.teamcode.Hardware.Limelight;
-import org.firstinspires.ftc.teamcode.Robot.RobotOpMode;
+import org.firstinspires.ftc.teamcode.Bot.BotOpMode;
 import org.firstinspires.ftc.teamcode.pedro.Poses;
 
 import java.util.Locale;
 
 @com.qualcomm.robotcore.eventloop.opmode.Autonomous(name="Left side only")
-public class LeftSideOnlyAuto extends RobotOpMode {
+public class LeftSideOnlyAuto extends BotOpMode {
 
     @Override
     public void init() {
@@ -29,30 +28,31 @@ public class LeftSideOnlyAuto extends RobotOpMode {
 
     @Override
     public void init_loop() {
-        robot.controlHub.processBotIdentificationTelemetry(robot.telemetry);
-        AllianceStorage.initLoopProcess(robot.telemetry, gamepad1);
+        bot.controlHub.processBotIdentificationTelemetry(bot.telemetry);
+        AllianceStorage.initLoopProcess(bot.telemetry, gamepad1);
         super.init_loop();
     }
 
     @Override
     public void start() {
         super.start();
-        robot.follower.setPose(Poses.leftStartingPose);
+        bot.follower.setPose(Poses.leftStartingPose);
 
         sequential(
                 sequential(
-                        goToHiveFromStart(),
+                        bot.followLinear(Poses.leftStartingPose, Poses.leftHive),
                         raiseArmToCheckHive(),
                         waitUntilSeesLeftHive(),
                         waitMs(500),
                         shoot(),
 
                         lowerArmAndStopCollecting(),
-                        goToCorner(),
+                        bot.followLinear(Poses.leftHive, Poses.leftCorner),
+
                         waitUntil(() -> false) // Just sit and wait
                 ).until(() -> getRuntime() > 25),
                 parallel(
-                        parkFromCorner(),
+                        bot.followLinear(Poses.leftCorner, Poses.leftPark),
                         waitMs(200).then(lowerArmAndStopCollecting())
                 )
         ).schedule();
@@ -66,123 +66,102 @@ public class LeftSideOnlyAuto extends RobotOpMode {
 
     public void handleTelemetry() {
         if (!(AllianceStorage.getAlliance() == AllianceStorage.Alliance.RED || AllianceStorage.getAlliance() == AllianceStorage.Alliance.BLUE)) {
-            robot.telemetry.addLine("WARNING: ALLIANCE UNSET! You should re-init!");
+            bot.telemetry.addLine("WARNING: ALLIANCE UNSET! You should re-init!");
         } else {
-            robot.telemetry.addData("Alliance", AllianceStorage.getAlliance());
+            bot.telemetry.addData("Alliance", AllianceStorage.getAlliance());
         }
 
-        robot.telemetry.addData("Can see red audience", robot.limelight.canSeeHiveCell(Limelight.HiveCell.RED_AUDIENCE));
-        robot.telemetry.addData("Can see blue audience", robot.limelight.canSeeHiveCell(Limelight.HiveCell.BLUE_AUDIENCE));
-        robot.telemetry.addData("Can see red scoring", robot.limelight.canSeeHiveCell(Limelight.HiveCell.RED_SCORING));
-        robot.telemetry.addData("Can see blue scoring", robot.limelight.canSeeHiveCell(Limelight.HiveCell.BLUE_SCORING));
-        robot.telemetry.addData("x", robot.follower.pose().x());
-        robot.telemetry.addData("y", robot.follower.pose().y());
-        robot.telemetry.addData("heading", robot.follower.pose().heading());
+        bot.telemetry.addData("Can see red audience", bot.limelight.canSeeHiveCell(Limelight.HiveCell.RED_AUDIENCE));
+        bot.telemetry.addData("Can see blue audience", bot.limelight.canSeeHiveCell(Limelight.HiveCell.BLUE_AUDIENCE));
+        bot.telemetry.addData("Can see red scoring", bot.limelight.canSeeHiveCell(Limelight.HiveCell.RED_SCORING));
+        bot.telemetry.addData("Can see blue scoring", bot.limelight.canSeeHiveCell(Limelight.HiveCell.BLUE_SCORING));
+        bot.telemetry.addData("x", bot.follower.pose().x());
+        bot.telemetry.addData("y", bot.follower.pose().y());
+        bot.telemetry.addData("heading", bot.follower.pose().heading());
 
-        robot.telemetry.addLine("-------");
-        robot.telemetry.addData("Current arm angle (degrees)", robot.armHinge.getArmAngleDegrees());
-        robot.telemetry.addData("Target arm angle (degrees)", robot.armHinge.getClippedTargetAngleDegrees());
+        bot.telemetry.addLine("-------");
+        bot.telemetry.addData("Current arm angle (degrees)", bot.armHinge.getArmAngleDegrees());
+        bot.telemetry.addData("Target arm angle (degrees)", bot.armHinge.getClippedTargetAngleDegrees());
 
-        robot.telemetry.addLine(String.format(Locale.US, "Shooter Shot target %.0f ,Current %.0f RPM",
-                robot.shooter.getTargetRPM(), robot.shooter.getRPM()));
-        robot.telemetry.addData("Shooter at speed?", robot.shooter.atSpeed());
-        robot.telemetry.addLine(String.format(Locale.US, "Flipper Shot target %.0f ,Current %.0f RPM",
-                robot.flipper.getTargetRPM(), robot.flipper.getRPM()));
-        robot.telemetry.addData("Flipper at speed?", robot.flipper.atSpeed());
+        bot.telemetry.addLine(String.format(Locale.US, "Shooter Shot target %.0f ,Current %.0f RPM",
+                bot.shooter.getTargetRPM(), bot.shooter.getRPM()));
+        bot.telemetry.addData("Shooter at speed?", bot.shooter.atSpeed());
+        bot.telemetry.addLine(String.format(Locale.US, "Flipper Shot target %.0f ,Current %.0f RPM",
+                bot.flipper.getTargetRPM(), bot.flipper.getRPM()));
+        bot.telemetry.addData("Flipper at speed?", bot.flipper.atSpeed());
 
-        robot.telemetry.addData("Ready to shoot?", robot.isReadyToShoot());
+        bot.telemetry.addData("Ready to shoot?", bot.isReadyToShoot());
 
-        robot.telemetry.addLine();
-        robot.telemetry.addData("Pipeline", robot.limelight.getCurrentPipelineName());
+        bot.telemetry.addLine();
+        bot.telemetry.addData("Pipeline", bot.limelight.getCurrentPipelineName());
 
-        robot.telemetry.addLine();
-        if (robot.limelight.resultHasGoodTargets()) {
-            robot.telemetry.addData("On target", robot.limelight.isOnTarget());
+        bot.telemetry.addLine();
+        if (bot.limelight.resultHasGoodTargets()) {
+            bot.telemetry.addData("On target", bot.limelight.isOnTarget());
         } else {
-            robot.telemetry.addLine("No good targets visible");
+            bot.telemetry.addLine("No good targets visible");
         }
 
-        robot.telemetry.update();
+        bot.telemetry.update();
     }
 
     // --- Ivy ---
 
     Command waitUntilSeesLeftHive() {
         return waitUntil(() ->
-            robot.limelight.canSeeHiveCell(Limelight.HiveCell.BLUE_AUDIENCE) ||
-                    robot.limelight.canSeeHiveCell(Limelight.HiveCell.RED_SCORING)
+            bot.limelight.canSeeHiveCell(Limelight.HiveCell.BLUE_AUDIENCE) ||
+                    bot.limelight.canSeeHiveCell(Limelight.HiveCell.RED_SCORING)
         );
-    }
-
-    Command parkFromCorner() {
-        return follow(
-                robot.follower,
-                line(Poses.leftCorner, Poses.leftPark)
-                        .linear(Poses.leftParkSetup, Poses.leftPark)).requiring(robot.follower);
     }
 
     Command shoot() {
         return deadline(waitMs(3000), infiniteAimAndShoot());
     }
 
-    Command goToCorner() {
-        return follow(
-                robot.follower,
-                line(Poses.leftHive, Poses.leftCorner)
-                        .linear(Poses.leftHive, Poses.leftCorner)).requiring(robot.follower);
-    }
-
-    Command goToHiveFromStart() {
-        return follow(
-                robot.follower,
-                line(Poses.leftStartingPose, Poses.leftHive)
-                        .linear(Poses.leftStartingPose, Poses.leftHive)).requiring(robot.follower);
-    }
-
     Command lowerArmAndStopCollecting() {
         return instant(() -> {
-            robot.armHinge.moveToCollectingPosition();
-            robot.shooter.stop();
-            robot.flipper.stop();
-            robot.gate.close();
-        }).requiring(robot.armHinge, robot.shooter, robot.flipper, robot.gate);
+            bot.armHinge.moveToCollectingPosition();
+            bot.shooter.stop();
+            bot.flipper.stop();
+            bot.gate.close();
+        }).requiring(bot.armHinge, bot.shooter, bot.flipper, bot.gate);
     }
 
     Command raiseArmToCheckHive() {
         return instant(() -> {
-            robot.armHinge.lookAtHive();
-            robot.shooter.stop();
-            robot.flipper.stop();
-            robot.gate.close();
-            robot.limelight.switchToAllianceHivePipeline();
-        }).requiring(robot.armHinge, robot.shooter, robot.flipper, robot.gate);
+            bot.armHinge.lookAtHive();
+            bot.shooter.stop();
+            bot.flipper.stop();
+            bot.gate.close();
+            bot.limelight.switchToAllianceHivePipeline();
+        }).requiring(bot.armHinge, bot.shooter, bot.flipper, bot.gate);
     }
 
     Command raiseArmAndTakeAim() {
         return instant(() -> {
-            robot.armHinge.lookAtHive();
-            robot.shooter.doGeneralShootRPM();
-            robot.flipper.stop();
-            robot.gate.close();
-            robot.limelight.switchToAllianceHivePipeline();
-        }).requiring(robot.armHinge, robot.shooter, robot.flipper, robot.gate);
+            bot.armHinge.lookAtHive();
+            bot.shooter.doGeneralShootRPM();
+            bot.flipper.stop();
+            bot.gate.close();
+            bot.limelight.switchToAllianceHivePipeline();
+        }).requiring(bot.armHinge, bot.shooter, bot.flipper, bot.gate);
     }
 
     Command infiniteAimAndShoot() {
         return sequential(
                 raiseArmAndTakeAim(),
                 infinite(() -> {
-                    robot.lockOntoHiveWhileStill();
-                    robot.limelight.switchToExactHivePipeline();
-                    robot.shooter.doDistanceSpecificShootRPM();
-                    if (robot.isReadyToShoot()) {
-                        robot.gate.open();
-                        robot.flipper.doShootRPM();
+                    bot.lockOntoHiveWhileStill();
+                    bot.limelight.switchToExactHivePipeline();
+                    bot.shooter.doDistanceSpecificShootRPM();
+                    if (bot.isReadyToShoot()) {
+                        bot.gate.open();
+                        bot.flipper.doShootRPM();
                     } else {
-                        robot.gate.close();
-                        robot.flipper.stop();
+                        bot.gate.close();
+                        bot.flipper.stop();
                     }
                 })
-        ).requiring(robot.follower, robot.armHinge, robot.shooter, robot.flipper, robot.gate);
+        ).requiring(bot.follower, bot.armHinge, bot.shooter, bot.flipper, bot.gate);
     }
 }
