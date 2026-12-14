@@ -1,28 +1,70 @@
 package org.firstinspires.ftc.teamcode.Bot;
 
+import static com.pedropathing.api.Paths.line;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.infinite;
+import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.groups.Groups.deadline;
+import static com.pedropathing.ivy.groups.Groups.sequential;
 
+import com.pedropathing.api.Paths;
+import com.pedropathing.follower.Follower;
+import com.pedropathing.follower.ManualDrive;
+import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
+import com.pedropathing.ivy.pedro.PedroCommands;
+import com.pedropathing.math.Pose;
+import com.pedropathing.paths.curves.Curve;
+import com.pedropathing.paths.curves.bezier.BezierCurve;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.hardware.Gamepad;
+import com.qualcomm.robotcore.hardware.IMU;
+
+import org.firstinspires.ftc.generalUtilities.RunningAverageArray;
+import org.firstinspires.ftc.teamcode.Hardware.ArmHinge;
+import org.firstinspires.ftc.teamcode.Hardware.ControlHub;
+import org.firstinspires.ftc.teamcode.Hardware.Flipper;
+import org.firstinspires.ftc.teamcode.Hardware.Gate;
+import org.firstinspires.ftc.teamcode.Hardware.Limelight;
+import org.firstinspires.ftc.teamcode.Hardware.Shooter;
 
 public abstract class BotOpMode extends OpMode {
-    protected Bot bot;
+    public ControlHub controlHub;
+    public IMU imu;
+    public Limelight limelight;
+    public Follower follower;
+
+    public Shooter shooter;
+    public Flipper flipper;
+    public Gate gate;
+    public ArmHinge armHinge;
+
+    private final RunningAverageArray readyToShootBooleanAverage = new RunningAverageArray(5, true);
 
     @Override
     public void init() {
+        controlHub = new ControlHub(hardwareMap);
+        imu = hardwareMap.get(IMU.class, "imu");
+        limelight = new Limelight(hardwareMap);
+        follower = controlHub.createRobotSpecificFollower();
+
+        shooter = new Shooter(hardwareMap, limelight);
+        flipper = new Flipper(hardwareMap);
+        gate = new Gate(hardwareMap);
+        armHinge = new ArmHinge(hardwareMap, limelight);
+
         Scheduler.reset();
-        bot = new Bot(this);
-        bot.gate.close();
+        gate.close();
 
         schedule(
-                bot.limelight.periodic(),
-                bot.armHinge.periodic(),
-                bot.flipper.periodic(),
-                bot.shooter.periodic(),
-                infinite(bot.follower::update),
-                infinite(bot::updateRunningAverages),
-                infinite(bot::updateBotposeStorage)
+                limelight.periodic(),
+                armHinge.periodic(),
+                flipper.periodic(),
+                shooter.periodic(),
+                infinite(follower::update),
+                infinite(this::updateRunningAverages),
+                infinite(this::updateBotposeStorage)
         );
     }
 
@@ -34,11 +76,142 @@ public abstract class BotOpMode extends OpMode {
     @Override
     public void init_loop() {
         Scheduler.execute();
-        bot.telemetry.update();
+        this.telemetry.update();
     }
 
     @Override
     public void loop() {
         Scheduler.execute();
+    }
+
+    // Helpers and Ivy
+
+    public Boolean isReadyToShoot() {
+        return readyToShootBooleanAverage.getAverage() > 0.5;
+    }
+
+    public void arcadeDrive(Gamepad gamepad) {
+        ManualDrive.driveOrHold(follower,
+                -gamepad.left_stick_y, -gamepad.left_stick_x, -gamepad.right_stick_x);
+    }
+
+    public void lockedOntoHiveArcadeDrive(Gamepad gamepad) {
+        if (limelight.resultHasGoodTargets()) {
+            ManualDrive.driveOrHold(follower,
+                    -gamepad.left_stick_y, -gamepad.left_stick_x, limelight.getXError() * -0.03 + gamepad.left_stick_x * 0.3);
+        } else {
+            arcadeDrive(gamepad);
+        }
+    }
+
+    public void lockOntoHiveWhileStill() {
+        if (limelight.resultHasGoodTargets()) {
+            ManualDrive.driveOrHold(follower,
+                    0, 0, limelight.getXError() * -0.03);
+        } else {
+            ManualDrive.driveOrHold(follower, 0, 0, 0);
+        }
+    }
+
+    public void updateRunningAverages() {
+        boolean readyToShoot = armHinge.isLookingForHive() &&
+                limelight.isOnTarget() &&
+                shooter.atSpeed();
+
+        if (readyToShoot) {
+            readyToShootBooleanAverage.add(1.0);
+        } else {
+            readyToShootBooleanAverage.add(0.0);
+        }
+    }
+
+    public void updateBotposeStorage() {
+        BotposeStorage.botpose = follower.pose();
+    }
+
+    // --- Ivy ---
+
+    public Command shoot() {
+        return deadline(waitMs(3000), infiniteAimAndShoot());
+    }
+
+    public Command lowerArmAndCollect() {
+        return instant(() -> {
+            this.armHinge.moveToCollectingPosition();
+            this.shooter.stop();
+            this.flipper.doCollectRPM();
+            this.gate.close();
+        }).requiring(this.armHinge, this.shooter, this.flipper, this.gate);
+    }
+
+    public Command lowerArmAndStopCollecting() {
+        return instant(() -> {
+            this.armHinge.moveToCollectingPosition();
+            this.shooter.stop();
+            this.flipper.stop();
+            this.gate.close();
+        }).requiring(this.armHinge, this.shooter, this.flipper, this.gate);
+    }
+
+    public Command raiseArmToCheckHive() {
+        return instant(() -> {
+            this.armHinge.lookAtHive();
+            this.shooter.stop();
+            this.flipper.stop();
+            this.gate.close();
+            this.limelight.switchToAllianceHivePipeline();
+        }).requiring(this.armHinge, this.shooter, this.flipper, this.gate);
+    }
+
+    public Command raiseArmAndTakeAim() {
+        return instant(() -> {
+            this.armHinge.lookAtHive();
+            this.shooter.doGeneralShootRPM();
+            this.flipper.stop();
+            this.gate.close();
+            this.limelight.switchToAllianceHivePipeline();
+        }).requiring( this.armHinge, this.shooter, this.flipper, this.gate);
+    }
+
+    public Command infiniteAimAndShoot() {
+        return sequential(
+                raiseArmAndTakeAim(),
+                infinite(() -> {
+                    this.lockOntoHiveWhileStill();
+                    this.limelight.switchToExactHivePipeline();
+                    this.shooter.doDistanceSpecificShootRPM();
+                    if (this.isReadyToShoot()) {
+                        this.gate.open();
+                        this.flipper.doShootRPM();
+                    } else {
+                        this.gate.close();
+                        this.flipper.stop();
+                    }
+                })
+        ).requiring(this.follower, this.armHinge, this.shooter, this.flipper, this.gate);
+    }
+
+    public Command followLinear(Pose pose1, Pose pose2) {
+        return PedroCommands.follow(
+                this.follower,
+                line(pose1, pose2).linear(pose1, pose2)).requiring(this.follower);
+    }
+
+    public Command followCurve(Pose headingPose, Pose... poses) {
+        return PedroCommands.follow(
+                this.follower,
+                Paths.path((Curve)(new BezierCurve(poses))).constant(headingPose)).requiring(this.follower);
+    }
+
+    public Command followConstant(Pose pose1, Pose pose2, Pose headingPose) {
+        return PedroCommands.follow(
+                this.follower,
+                line(pose1, pose2).constant(headingPose)).requiring(this.follower);
+    }
+
+    public Command followConstant(Pose pose1, Pose pose2, Double heading) {
+        return PedroCommands.follow(
+                this.follower,
+                line(pose1, pose2).constant(heading)).requiring(this.follower);
     }
 }
