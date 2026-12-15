@@ -79,7 +79,11 @@ public abstract class BotOpMode extends OpMode {
     @Override
     public void init_loop() {
         Scheduler.execute();
-        this.telemetry.update();
+
+        controlHub.processBotIdentificationTelemetry(telemetry);
+        AllianceStorage.initLoopProcess(telemetry, gamepad1);
+
+        telemetry.update();
     }
 
     @Override

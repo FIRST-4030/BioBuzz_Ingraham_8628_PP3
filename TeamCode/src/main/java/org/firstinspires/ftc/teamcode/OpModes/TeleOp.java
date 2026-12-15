@@ -26,18 +26,6 @@ public class TeleOp extends BotOpMode {
 
     @Override
     public void init_loop() {
-        controlHub.processBotIdentificationTelemetry(telemetry);
-        AllianceStorage.initLoopProcess(telemetry, gamepad1);
-
-        telemetry.addLine();
-        telemetry.addData("Follower x", BotPoseStorage.botPose.x());
-        telemetry.addData("Follower y", BotPoseStorage.botPose.y());
-        telemetry.addLine( "^^^ RB + Y: Reset to bottom-left corner ^^^");
-
-        if (gamepad1.right_bumper && gamepad1.yWasPressed()) {
-            follower.setPose(Poses.rightCorner);
-        }
-
         super.init_loop();
     }
 

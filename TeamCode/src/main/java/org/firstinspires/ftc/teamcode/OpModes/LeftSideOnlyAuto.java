@@ -26,8 +26,6 @@ public class LeftSideOnlyAuto extends BotOpMode {
 
     @Override
     public void init_loop() {
-        controlHub.processBotIdentificationTelemetry(telemetry);
-        AllianceStorage.initLoopProcess(telemetry, gamepad1);
         super.init_loop();
     }
 
