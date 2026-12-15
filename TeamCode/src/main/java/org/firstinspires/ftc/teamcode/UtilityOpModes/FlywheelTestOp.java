@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.UtilOpModes;
+package org.firstinspires.ftc.teamcode.UtilityOpModes;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -6,9 +6,9 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.IMU;
 
 import org.firstinspires.ftc.teamcode.Bot.AllianceStorage;
-import org.firstinspires.ftc.teamcode.Hardware.ControlHub;
-import org.firstinspires.ftc.teamcode.Hardware.DoubleMotorFlywheel;
-import org.firstinspires.ftc.teamcode.Hardware.Limelight;
+import org.firstinspires.ftc.teamcode.HardwareSubsystems.ControlHub;
+import org.firstinspires.ftc.teamcode.HardwareSubsystems.DoubleMotorFlywheel;
+import org.firstinspires.ftc.teamcode.HardwareSubsystems.Limelight;
 
 @TeleOp(name = "Shooter Flywheel TestOp", group="Util")
 public class FlywheelTestOp extends OpMode {

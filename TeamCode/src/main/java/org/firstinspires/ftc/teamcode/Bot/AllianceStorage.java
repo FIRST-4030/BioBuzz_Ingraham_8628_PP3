@@ -6,11 +6,6 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 public class AllianceStorage {
-    public enum Alliance {
-        RED,
-        BLUE,
-        UNKNOWN,
-    }
     private static Alliance alliance = Alliance.UNKNOWN;
 
     @NonNull
@@ -40,6 +35,15 @@ public class AllianceStorage {
             } else if (gamepad.bWasPressed()) {
                 AllianceStorage.setAlliance(Alliance.RED);
             }
+        }
+    }
+
+    public static void processTelemetry(Telemetry telemetry) {
+        telemetry.addLine("--- Alliance ---");
+        if (!(AllianceStorage.getAlliance() == Alliance.RED || AllianceStorage.getAlliance() == Alliance.BLUE)) {
+            telemetry.addLine("WARNING: ALLIANCE UNSET! You should re-init!");
+        } else {
+            telemetry.addData("Alliance", AllianceStorage.getAlliance());
         }
     }
 }

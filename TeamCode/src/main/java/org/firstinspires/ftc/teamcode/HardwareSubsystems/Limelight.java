@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.Hardware;
+package org.firstinspires.ftc.teamcode.HardwareSubsystems;
 
 import static com.pedropathing.ivy.commands.Commands.infinite;
 
@@ -10,8 +10,10 @@ import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.Bot.Alliance;
 import org.firstinspires.ftc.teamcode.Bot.AllianceStorage;
-import org.firstinspires.ftc.teamcode.Bot.BotposeStorage;
+import org.firstinspires.ftc.teamcode.Bot.BotPoseStorage;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -121,25 +123,6 @@ public class Limelight {
         }
     }
 
-    public AllianceStorage.Alliance getAllianceOfPipeline(int pipelineId) {
-        switch (pipelineId) {
-            case RED_BOTH_PIPELINE:
-                return AllianceStorage.Alliance.RED;
-            case BLUE_BOTH_PIPELINE:
-                return AllianceStorage.Alliance.BLUE;
-            default:
-                return AllianceStorage.Alliance.UNKNOWN;
-        }
-    }
-
-    public boolean limelightPipelineIsCurrent() {
-        if (getCurrentPipelineID() == -1) return false;
-        if (lastRequestedPipeline == -1) return true;
-        // If 1.0 second has passed since the switch request, treat it as timed out to allow retry
-        if (timeSinceLastPipelineRequest.seconds() > 1.0) return true;
-        return lastRequestedPipeline == getCurrentPipelineID();
-    }
-
     public void switchToPollenCollectingPipeline() {
         setPipeline(POLLEN_PIPELINE);
     }
@@ -160,14 +143,14 @@ public class Limelight {
     public void switchToExactHivePipeline() {
         switch (AllianceStorage.getAlliance()) {
             case RED:
-                if (BotposeStorage.botpose.y() > 70.5) {
+                if (BotPoseStorage.botPose.y() > 70.5) {
                     setPipeline(RED_SCORING_PIPELINE);
                 } else {
                     setPipeline(RED_AUDIENCE_PIPELINE);
                 }
                 break;
             case BLUE:
-                if (BotposeStorage.botpose.y() > 70.5) {
+                if (BotPoseStorage.botPose.y() > 70.5) {
                     setPipeline(BLUE_AUDIENCE_PIPELINE);
                 } else {
                     setPipeline(BLUE_SCORING_PIPELINE);
@@ -274,6 +257,23 @@ public class Limelight {
 
     public LLResult getLatestResult() {
         return internalLatestResult;
+    }
+
+    public void processTelemetry(Telemetry telemetry) {
+        telemetry.addLine("--- Limelight ---");
+        telemetry.addData("Distance to hive (CM)", this.getDistanceCMFromHive());
+
+        if (!this.latestStatusIsValid()) {
+            telemetry.addLine("!!! Limelight is unresponsive! may be disconnected");
+            return;
+        }
+
+        telemetry.addData("Pipeline", this.getCurrentPipelineName());
+        if (this.resultHasGoodTargets()) {
+            telemetry.addData("On target", this.isOnTarget());
+        } else {
+            telemetry.addLine("!!! No good targets visible!");
+        }
     }
 
     // --- Ivy ---

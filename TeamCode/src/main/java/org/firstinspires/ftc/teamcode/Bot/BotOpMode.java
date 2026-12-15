@@ -22,12 +22,15 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.IMU;
 
 import org.firstinspires.ftc.generalUtilities.RunningAverageArray;
-import org.firstinspires.ftc.teamcode.Hardware.ArmHinge;
-import org.firstinspires.ftc.teamcode.Hardware.ControlHub;
-import org.firstinspires.ftc.teamcode.Hardware.Flipper;
-import org.firstinspires.ftc.teamcode.Hardware.Gate;
-import org.firstinspires.ftc.teamcode.Hardware.Limelight;
-import org.firstinspires.ftc.teamcode.Hardware.Shooter;
+import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.HardwareSubsystems.ArmHinge;
+import org.firstinspires.ftc.teamcode.HardwareSubsystems.ControlHub;
+import org.firstinspires.ftc.teamcode.HardwareSubsystems.Flipper;
+import org.firstinspires.ftc.teamcode.HardwareSubsystems.Gate;
+import org.firstinspires.ftc.teamcode.HardwareSubsystems.Limelight;
+import org.firstinspires.ftc.teamcode.HardwareSubsystems.Shooter;
+
+import java.util.Locale;
 
 public abstract class BotOpMode extends OpMode {
     public ControlHub controlHub;
@@ -47,7 +50,7 @@ public abstract class BotOpMode extends OpMode {
         controlHub = new ControlHub(hardwareMap);
         imu = hardwareMap.get(IMU.class, "imu");
         limelight = new Limelight(hardwareMap);
-        follower = controlHub.createRobotSpecificFollower();
+        follower = controlHub.createBotSpecificFollower();
 
         shooter = new Shooter(hardwareMap, limelight);
         flipper = new Flipper(hardwareMap);
@@ -64,7 +67,7 @@ public abstract class BotOpMode extends OpMode {
                 shooter.periodic(),
                 infinite(follower::update),
                 infinite(this::updateRunningAverages),
-                infinite(this::updateBotposeStorage)
+                infinite(this::updateBotPoseStorage)
         );
     }
 
@@ -82,9 +85,13 @@ public abstract class BotOpMode extends OpMode {
     @Override
     public void loop() {
         Scheduler.execute();
+        processTelemetry();
+        telemetry.update();
     }
 
-    // Helpers and Ivy
+    public abstract void processTelemetry();
+
+    // --- Convenience ---
 
     public Boolean isReadyToShoot() {
         return readyToShootBooleanAverage.getAverage() > 0.5;
@@ -125,8 +132,19 @@ public abstract class BotOpMode extends OpMode {
         }
     }
 
-    public void updateBotposeStorage() {
-        BotposeStorage.botpose = follower.pose();
+    public void updateBotPoseStorage() {
+        BotPoseStorage.botPose = follower.pose();
+    }
+
+    public void processShootingTelemetry(Telemetry telemetry) {
+        telemetry.addLine("--- Flywheels + Shooting ---");
+        telemetry.addLine(String.format(Locale.US, "Shooter Shot target %.0f ,Current %.0f RPM",
+                shooter.getTargetRPM(), shooter.getRPM()));
+        telemetry.addData("Shooter at speed?", shooter.atSpeed());
+        telemetry.addLine(String.format(Locale.US, "Flipper target %.0f ,Current %.0f RPM",
+                flipper.getTargetRPM(), flipper.getRPM()));
+        telemetry.addData("Flipper at speed?", flipper.atSpeed());
+        telemetry.addData("Ready to shoot?", isReadyToShoot());
     }
 
     // --- Ivy ---

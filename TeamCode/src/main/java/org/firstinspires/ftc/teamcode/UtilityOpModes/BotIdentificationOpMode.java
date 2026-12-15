@@ -1,10 +1,10 @@
-package org.firstinspires.ftc.teamcode.UtilOpModes;
+package org.firstinspires.ftc.teamcode.UtilityOpModes;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.BuildConfig;
-import org.firstinspires.ftc.teamcode.Hardware.ControlHub;
+import org.firstinspires.ftc.teamcode.HardwareSubsystems.ControlHub;
 
 import java.io.IOException;
 

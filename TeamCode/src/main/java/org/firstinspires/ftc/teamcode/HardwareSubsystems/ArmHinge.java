@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.Hardware;
+package org.firstinspires.ftc.teamcode.HardwareSubsystems;
 
 import static com.pedropathing.ivy.commands.Commands.infinite;
 
@@ -9,6 +9,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.generalUtilities.RunningAverageArray;
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 public class ArmHinge {
 
@@ -68,11 +69,11 @@ public class ArmHinge {
         lookingForHive = true;
     }
 
-    public double getClippedTargetAngleDegrees() {
+    private double getClippedTargetAngleDegrees() {
         return Range.clip(this.targetAngle, MIN_ANGLE_DEG, MAX_ANGLE_DEG);
     }
 
-    public void driveArmToTargetAngle() { // TODO: Test that the running average works!!
+    private void driveArmToTargetAngle() { // TODO: Test that the running average works!!
         double currentArmAngleDegrees = this.getArmAngleDegrees();
         targetAngleRunningAverage.add(targetAngle);
 
@@ -116,7 +117,7 @@ public class ArmHinge {
         return lookingForHive;
     }
 
-    public void setTargetAngleDegrees(double targetAngle) {
+    private void setTargetAngleDegrees(double targetAngle) {
         this.targetAngle = targetAngle;
     }
 
@@ -136,6 +137,13 @@ public class ArmHinge {
 
     public double getPotentiometerVoltage() {
         return armPotentiometer.getVoltage();
+    }
+
+    public void processTelemetry(Telemetry telemetry) {
+        telemetry.addLine("--- Arm Hinge ---");
+        telemetry.addData("Current arm angle (degrees)", this.getArmAngleDegrees());
+        telemetry.addData("Target arm angle (degrees)", this.getClippedTargetAngleDegrees());
+        telemetry.addData("Arm angle error", this.getErrorDegrees());
     }
 
     // --- Ivy ---

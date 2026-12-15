@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.Hardware;
+package org.firstinspires.ftc.teamcode.HardwareSubsystems;
 
 import static com.pedropathing.ivy.commands.Commands.infinite;
 
