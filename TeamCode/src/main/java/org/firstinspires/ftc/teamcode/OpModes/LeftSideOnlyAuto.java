@@ -45,7 +45,7 @@ public class LeftSideOnlyAuto extends BotOpMode {
                         lowerArmAndStopCollecting(),
                         followLinear(Poses.leftHive, Poses.leftCorner),
 
-                        waitUntil(() -> false) // Just sit and wait
+                        waitForever()
                 ).until(() -> getRuntime() > 25),
                 parallel(
                         followLinear(Poses.leftCorner, Poses.leftPark),

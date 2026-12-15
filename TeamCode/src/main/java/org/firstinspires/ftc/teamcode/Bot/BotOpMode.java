@@ -5,6 +5,7 @@ import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.infinite;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.deadline;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
@@ -152,6 +153,10 @@ public abstract class BotOpMode extends OpMode {
     }
 
     // --- Ivy ---
+
+    public Command waitForever() {
+        return waitUntil(() -> false);
+    }
 
     public Command shoot() {
         return deadline(waitMs(3000), infiniteAimAndShoot());
