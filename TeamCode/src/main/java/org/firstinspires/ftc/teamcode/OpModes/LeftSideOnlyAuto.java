@@ -2,19 +2,15 @@ package org.firstinspires.ftc.teamcode.OpModes;
 
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.commands.Commands.waitUntil;
-import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
 import com.pedropathing.ivy.Command;
 
-import org.firstinspires.ftc.teamcode.Bot.Alliance;
 import org.firstinspires.ftc.teamcode.Bot.AllianceStorage;
 import org.firstinspires.ftc.teamcode.Bot.BotPoseStorage;
 import org.firstinspires.ftc.teamcode.HardwareSubsystems.Limelight;
 import org.firstinspires.ftc.teamcode.Bot.BotOpMode;
 import org.firstinspires.ftc.teamcode.Pedro.Poses;
-
-import java.util.Locale;
 
 @com.qualcomm.robotcore.eventloop.opmode.Autonomous(name="Left side only")
 public class LeftSideOnlyAuto extends BotOpMode {
@@ -58,8 +54,6 @@ public class LeftSideOnlyAuto extends BotOpMode {
         BotPoseStorage.processTelemetry(telemetry);
         armHinge.processTelemetry(telemetry);
         processShootingTelemetry();
-
-        telemetry.update();
     }
 
     // --- Ivy ---

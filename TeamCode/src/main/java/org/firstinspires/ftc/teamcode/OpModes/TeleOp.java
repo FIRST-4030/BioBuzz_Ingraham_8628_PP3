@@ -1,8 +1,6 @@
 package org.firstinspires.ftc.teamcode.OpModes;
 
 import static com.pedropathing.ivy.commands.Commands.instant;
-import static com.pedropathing.ivy.commands.Commands.waitUntil;
-import static com.pedropathing.ivy.groups.Groups.sequential;
 
 import com.pedropathing.ivy.Command;
 
@@ -57,8 +55,6 @@ public class TeleOp extends BotOpMode {
         BotPoseStorage.processTelemetry(telemetry);
         armHinge.processTelemetry(telemetry);
         processShootingTelemetry();
-
-        telemetry.update();
     }
 
     // --- Ivy ---

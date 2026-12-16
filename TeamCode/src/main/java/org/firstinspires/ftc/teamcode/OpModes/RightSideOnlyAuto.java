@@ -6,14 +6,11 @@ import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
-import org.firstinspires.ftc.teamcode.Bot.Alliance;
 import org.firstinspires.ftc.teamcode.Bot.AllianceStorage;
 import org.firstinspires.ftc.teamcode.Bot.BotPoseStorage;
 import org.firstinspires.ftc.teamcode.HardwareSubsystems.Limelight;
 import org.firstinspires.ftc.teamcode.Bot.BotOpMode;
 import org.firstinspires.ftc.teamcode.Pedro.Poses;
-
-import java.util.Locale;
 
 @com.qualcomm.robotcore.eventloop.opmode.Autonomous(name="Right side only")
 public class RightSideOnlyAuto extends BotOpMode {
@@ -71,7 +68,5 @@ public class RightSideOnlyAuto extends BotOpMode {
         BotPoseStorage.processTelemetry(telemetry);
         armHinge.processTelemetry(telemetry);
         processShootingTelemetry();
-
-        telemetry.update();
     }
 }
