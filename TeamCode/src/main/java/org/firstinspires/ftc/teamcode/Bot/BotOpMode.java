@@ -8,13 +8,13 @@ import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.deadline;
 import static com.pedropathing.ivy.groups.Groups.sequential;
+import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
 import com.pedropathing.api.Paths;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
-import com.pedropathing.ivy.pedro.PedroCommands;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.curves.Curve;
 import com.pedropathing.paths.curves.bezier.BezierCurve;
@@ -23,7 +23,6 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.IMU;
 
 import org.firstinspires.ftc.generalUtilities.RunningAverageArray;
-import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.HardwareSubsystems.ArmHinge;
 import org.firstinspires.ftc.teamcode.HardwareSubsystems.ControlHub;
 import org.firstinspires.ftc.teamcode.HardwareSubsystems.Flipper;
@@ -59,7 +58,6 @@ public abstract class BotOpMode extends OpMode {
         armHinge = new ArmHinge(hardwareMap, limelight);
 
         Scheduler.reset();
-        gate.close();
 
         schedule(
                 limelight.periodic(),
@@ -70,11 +68,8 @@ public abstract class BotOpMode extends OpMode {
                 infinite(this::updateRunningAverages),
                 infinite(this::updateBotPoseStorage)
         );
-    }
 
-    @Override
-    public void start() {
-        resetRuntime();
+        lowerArmAndStopCollecting().schedule();
     }
 
     @Override
@@ -88,6 +83,11 @@ public abstract class BotOpMode extends OpMode {
     }
 
     @Override
+    public void start() {
+        resetRuntime();
+    }
+
+    @Override
     public void loop() {
         Scheduler.execute();
         processTelemetry();
@@ -95,8 +95,6 @@ public abstract class BotOpMode extends OpMode {
     }
 
     public abstract void processTelemetry();
-
-    // --- Convenience ---
 
     public Boolean isReadyToShoot() {
         return readyToShootBooleanAverage.getAverage() > 0.5;
@@ -153,15 +151,7 @@ public abstract class BotOpMode extends OpMode {
         telemetry.addData("Ready to shoot?", isReadyToShoot());
     }
 
-    // --- Ivy ---
-
-    public Command waitForever() {
-        return waitUntil(() -> false);
-    }
-
-    public Command shoot() {
-        return deadline(waitMs(3000), infiniteAimAndShoot());
-    }
+    // --- Collecting and ejecting ---
 
     public Command lowerArmAndCollect() {
         return instant(() -> {
@@ -180,6 +170,19 @@ public abstract class BotOpMode extends OpMode {
             this.gate.close();
         }).requiring(this.armHinge, this.shooter, this.flipper, this.gate);
     }
+
+    public Command lowerArmThenEject() {
+        return sequential(
+                lowerArmAndStopCollecting(),
+                waitUntil(armHinge::isAtTargetAngle),
+                instant(() -> {
+                    flipper.doEjectRPM();
+                    gate.open();
+                })
+        ).requiring(armHinge, shooter, flipper, gate);
+    }
+
+    // --- Shooting ---
 
     public Command raiseArmToCheckHive() {
         return instant(() -> {
@@ -219,27 +222,39 @@ public abstract class BotOpMode extends OpMode {
         ).requiring(this.follower, this.armHinge, this.shooter, this.flipper, this.gate);
     }
 
+    public Command shoot() {
+        return deadline(waitMs(3000), infiniteAimAndShoot());
+    }
+
+    // --- PedroPathing ---
+
     public Command followLinear(Pose pose1, Pose pose2) {
-        return PedroCommands.follow(
+        return follow(
                 this.follower,
                 line(pose1, pose2).linear(pose1, pose2)).requiring(this.follower);
     }
 
     public Command followCurve(Pose headingPose, Pose... poses) {
-        return PedroCommands.follow(
+        return follow(
                 this.follower,
                 Paths.path((Curve)(new BezierCurve(poses))).constant(headingPose)).requiring(this.follower);
     }
 
     public Command followConstant(Pose pose1, Pose pose2, Pose headingPose) {
-        return PedroCommands.follow(
+        return follow(
                 this.follower,
                 line(pose1, pose2).constant(headingPose)).requiring(this.follower);
     }
 
     public Command followConstant(Pose pose1, Pose pose2, Double heading) {
-        return PedroCommands.follow(
+        return follow(
                 this.follower,
                 line(pose1, pose2).constant(heading)).requiring(this.follower);
+    }
+
+    // --- Misc ---
+
+    public Command waitForever() {
+        return waitUntil(() -> false);
     }
 }

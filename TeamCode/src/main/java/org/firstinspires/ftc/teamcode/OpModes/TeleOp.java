@@ -4,17 +4,12 @@ import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
-import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.ivy.Command;
 
-import org.firstinspires.ftc.teamcode.Bot.Alliance;
 import org.firstinspires.ftc.teamcode.Bot.AllianceStorage;
 import org.firstinspires.ftc.teamcode.Bot.BotPoseStorage;
-import org.firstinspires.ftc.teamcode.HardwareSubsystems.Limelight;
 import org.firstinspires.ftc.teamcode.Bot.BotOpMode;
 import org.firstinspires.ftc.teamcode.Pedro.Poses;
-
-import java.util.Locale;
 
 @com.qualcomm.robotcore.eventloop.opmode.TeleOp(name="TeleOp")
 public class TeleOp extends BotOpMode {
@@ -42,7 +37,7 @@ public class TeleOp extends BotOpMode {
         if (gamepad1.rightBumperWasPressed()) lowerArmAndCollect().schedule();
         if (gamepad1.rightTriggerWasPressed()) infiniteAimAndShoot().schedule();
         if (gamepad1.leftBumperWasPressed()) lowerArmAndStopCollecting().schedule();
-        if (gamepad1.leftTriggerWasPressed()) ejectSequence().schedule();
+        if (gamepad1.leftTriggerWasPressed()) lowerArmThenEject().schedule();
 
         if (gamepad1.startWasPressed()) raiseArmAndTakeAim().schedule();
 
@@ -62,7 +57,6 @@ public class TeleOp extends BotOpMode {
         BotPoseStorage.processTelemetry(telemetry);
         armHinge.processTelemetry(telemetry);
         processShootingTelemetry();
-        limelight.processTelemetry(telemetry);
 
         telemetry.update();
     }
@@ -81,16 +75,5 @@ public class TeleOp extends BotOpMode {
             follower.setPose(Poses.rightCorner);
             follower.stop();
         }).requiring(follower);
-    }
-
-    Command ejectSequence() {
-        return sequential(
-                lowerArmAndStopCollecting(),
-                waitUntil(armHinge::isAtTargetAngle),
-                instant(() -> {
-                    flipper.doEjectRPM();
-                    gate.open();
-                })
-        ).requiring(armHinge, shooter, flipper, gate);
     }
 }

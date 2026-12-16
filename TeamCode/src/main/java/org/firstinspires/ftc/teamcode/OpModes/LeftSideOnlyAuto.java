@@ -58,7 +58,6 @@ public class LeftSideOnlyAuto extends BotOpMode {
         BotPoseStorage.processTelemetry(telemetry);
         armHinge.processTelemetry(telemetry);
         processShootingTelemetry();
-        limelight.processTelemetry(telemetry);
 
         telemetry.update();
     }

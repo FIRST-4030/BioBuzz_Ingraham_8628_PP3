@@ -19,7 +19,7 @@ public class ArmHinge {
 
     // 90 degrees is defined as parallel to the ground.
     public static final double MIN_ANGLE_DEG = 55.0;
-    public static final double MAX_ANGLE_DEG = 125.0;  // TODO: Check angle at 29" arm height again
+    public static final double MAX_ANGLE_DEG = 125.0;
 
     public static final double COLLECTING_ARM_ANGLE_DEG = 50.0;
     public static final double AIMING_ARM_ANGLE_DEG = 110.0;
@@ -29,7 +29,7 @@ public class ArmHinge {
 
     private static final double kP = 0.04;
     private static final double kG = 0.32;
-    private static final double kSpring = -0.15;
+    private static final double kSpring = -0.15; // TODO: Tune this
 
     private double targetAngle = MIN_ANGLE_DEG;
     private final RunningAverageArray targetAngleRunningAverage = new RunningAverageArray(10, true);
@@ -74,7 +74,7 @@ public class ArmHinge {
         return Range.clip(this.targetAngle, MIN_ANGLE_DEG, MAX_ANGLE_DEG);
     }
 
-    private void driveArmToTargetAngle() { // TODO: Test that the running average works!!
+    private void driveArmToTargetAngle() {
         double currentArmAngleDegrees = this.getArmAngleDegrees();
         targetAngleRunningAverage.add(targetAngle);
 
@@ -103,7 +103,7 @@ public class ArmHinge {
         double currentArmAngleDegrees = getArmAngleDegrees();
         double targetAngleDegrees = AIMING_ARM_ANGLE_DEG;
 
-        if (limelight != null && limelight.resultHasGoodTargets() && getArmAngleDegrees() > 90) { // TODO: > 100°? Is this okay?
+        if (limelight != null && limelight.resultHasGoodTargets() && getArmAngleDegrees() > 90) {
             double angleOffset = limelight.getYError();
             targetAngleDegrees = currentArmAngleDegrees + angleOffset;
         }
