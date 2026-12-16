@@ -260,7 +260,8 @@ public class Limelight {
     }
 
     public void processTelemetry(Telemetry telemetry) {
-        telemetry.addLine("--- Limelight ---");
+        telemetry.addLine();
+//        telemetry.addLine("--- Limelight ---");
         telemetry.addData("Distance to hive (CM)", this.getDistanceCMFromHive());
 
         if (!this.latestStatusIsValid()) {

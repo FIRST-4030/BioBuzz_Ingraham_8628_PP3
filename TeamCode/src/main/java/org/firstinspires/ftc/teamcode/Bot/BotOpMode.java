@@ -141,8 +141,9 @@ public abstract class BotOpMode extends OpMode {
         BotPoseStorage.botPose = follower.pose();
     }
 
-    public void processShootingTelemetry(Telemetry telemetry) {
-        telemetry.addLine("--- Flywheels + Shooting ---");
+    public void processShootingTelemetry() {
+        telemetry.addLine();
+//        telemetry.addLine("--- Flywheels + Shooting ---");
         telemetry.addLine(String.format(Locale.US, "Shooter Shot target %.0f ,Current %.0f RPM",
                 shooter.getTargetRPM(), shooter.getRPM()));
         telemetry.addData("Shooter at speed?", shooter.atSpeed());

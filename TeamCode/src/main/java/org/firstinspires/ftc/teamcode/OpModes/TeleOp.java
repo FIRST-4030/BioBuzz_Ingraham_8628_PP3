@@ -20,14 +20,10 @@ import java.util.Locale;
 public class TeleOp extends BotOpMode {
 
     @Override
-    public void init() {
-        super.init();
-    }
+    public void init() { super.init(); }
 
     @Override
-    public void init_loop() {
-        super.init_loop();
-    }
+    public void init_loop() { super.init_loop(); }
 
     @Override
     public void start() {
@@ -59,12 +55,13 @@ public class TeleOp extends BotOpMode {
     @Override
     public void processTelemetry() {
         telemetry.addLine("LB: Idle, RB: Collect, RT: Aim + Shoot, LT: Eject");
+        telemetry.addLine("D-up: Left reset, D-down: Right reset, Start: Flower");
 
         AllianceStorage.processTelemetry(telemetry);
         limelight.processTelemetry(telemetry);
         BotPoseStorage.processTelemetry(telemetry);
         armHinge.processTelemetry(telemetry);
-        processShootingTelemetry(telemetry);
+        processShootingTelemetry();
         limelight.processTelemetry(telemetry);
 
         telemetry.update();
@@ -75,16 +72,14 @@ public class TeleOp extends BotOpMode {
     Command resetPoseToLeftCorner() {
         return instant(() -> {
             follower.setPose(Poses.leftCorner);
-            ManualDrive.driveOrHold(follower,
-                    0.1, 0, 0); // Disgusting but it works
+            follower.stop();
         }).requiring(follower);
     }
 
     Command resetPoseToRightCorner() {
         return instant(() -> {
             follower.setPose(Poses.rightCorner);
-            ManualDrive.driveOrHold(follower,
-                    0.1, 0, 0); // Disgusting but it works
+            follower.stop();
         }).requiring(follower);
     }
 

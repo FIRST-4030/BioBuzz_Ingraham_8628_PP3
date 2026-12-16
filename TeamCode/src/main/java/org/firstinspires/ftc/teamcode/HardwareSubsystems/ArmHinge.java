@@ -29,6 +29,7 @@ public class ArmHinge {
 
     private static final double kP = 0.04;
     private static final double kG = 0.32;
+    private static final double kSpring = -0.15;
 
     private double targetAngle = MIN_ANGLE_DEG;
     private final RunningAverageArray targetAngleRunningAverage = new RunningAverageArray(10, true);
@@ -92,8 +93,9 @@ public class ArmHinge {
         double error = clippedGoalArmAngleDegrees - currentArmAngleDegrees;
 
         // Angle is relative to ground (90° = horizontal)
-        double feedForward = kG * Math.cos(Math.toRadians(currentArmAngleDegrees - 90));
-        double power = (error * kP) + feedForward;
+        double feedForwardGravity = kG * Math.cos(Math.toRadians(currentArmAngleDegrees - 90));
+        double feedForwardSpring = Math.abs(180 - currentArmAngleDegrees) * kSpring;
+        double power = (error * kP) + feedForwardGravity + feedForwardSpring;
         return Range.clip(power, -1.0, 1.0);
     }
 
@@ -140,7 +142,8 @@ public class ArmHinge {
     }
 
     public void processTelemetry(Telemetry telemetry) {
-        telemetry.addLine("--- Arm Hinge ---");
+        telemetry.addLine();
+//        telemetry.addLine("--- Arm Hinge ---");
         telemetry.addData("Current arm angle (degrees)", this.getArmAngleDegrees());
         telemetry.addData("Target arm angle (degrees)", this.getClippedTargetAngleDegrees());
         telemetry.addData("Arm angle error", this.getErrorDegrees());

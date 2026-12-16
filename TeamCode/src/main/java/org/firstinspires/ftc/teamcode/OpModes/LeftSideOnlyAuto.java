@@ -20,14 +20,10 @@ import java.util.Locale;
 public class LeftSideOnlyAuto extends BotOpMode {
 
     @Override
-    public void init() {
-        super.init();
-    }
+    public void init() { super.init(); }
 
     @Override
-    public void init_loop() {
-        super.init_loop();
-    }
+    public void init_loop() { super.init_loop(); }
 
     @Override
     public void start() {
@@ -47,17 +43,13 @@ public class LeftSideOnlyAuto extends BotOpMode {
 
                         waitForever()
                 ).until(() -> getRuntime() > 25),
-                parallel(
-                        followLinear(Poses.leftCorner, Poses.leftPark),
-                        waitMs(200).then(lowerArmAndStopCollecting())
-                )
+                lowerArmAndStopCollecting(),
+                followLinear(Poses.leftCorner, Poses.leftPark)
         ).schedule();
     }
 
     @Override
-    public void loop() {
-        super.loop();
-    }
+    public void loop() { super.loop(); }
 
     @Override
     public void processTelemetry() {
@@ -65,7 +57,7 @@ public class LeftSideOnlyAuto extends BotOpMode {
         limelight.processTelemetry(telemetry);
         BotPoseStorage.processTelemetry(telemetry);
         armHinge.processTelemetry(telemetry);
-        processShootingTelemetry(telemetry);
+        processShootingTelemetry();
         limelight.processTelemetry(telemetry);
 
         telemetry.update();

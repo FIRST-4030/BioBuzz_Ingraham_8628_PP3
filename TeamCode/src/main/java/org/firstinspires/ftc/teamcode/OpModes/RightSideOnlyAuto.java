@@ -19,14 +19,10 @@ import java.util.Locale;
 public class RightSideOnlyAuto extends BotOpMode {
 
     @Override
-    public void init() {
-        super.init();
-    }
+    public void init() { super.init(); }
 
     @Override
-    public void init_loop() {
-        super.init_loop();
-    }
+    public void init_loop() { super.init_loop(); }
 
     @Override
     public void start() {
@@ -66,9 +62,7 @@ public class RightSideOnlyAuto extends BotOpMode {
     }
 
     @Override
-    public void loop() {
-        super.loop();
-    }
+    public void loop() { super.loop(); }
 
     @Override
     public void processTelemetry() {
@@ -76,7 +70,7 @@ public class RightSideOnlyAuto extends BotOpMode {
         limelight.processTelemetry(telemetry);
         BotPoseStorage.processTelemetry(telemetry);
         armHinge.processTelemetry(telemetry);
-        processShootingTelemetry(telemetry);
+        processShootingTelemetry();
         limelight.processTelemetry(telemetry);
 
         telemetry.update();

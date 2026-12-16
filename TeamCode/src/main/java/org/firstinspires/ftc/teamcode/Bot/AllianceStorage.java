@@ -39,7 +39,8 @@ public class AllianceStorage {
     }
 
     public static void processTelemetry(Telemetry telemetry) {
-        telemetry.addLine("--- Alliance ---");
+        telemetry.addLine();
+//        telemetry.addLine("--- Alliance ---");
         if (!(AllianceStorage.getAlliance() == Alliance.RED || AllianceStorage.getAlliance() == Alliance.BLUE)) {
             telemetry.addLine("WARNING: ALLIANCE UNSET! You should re-init!");
         } else {
