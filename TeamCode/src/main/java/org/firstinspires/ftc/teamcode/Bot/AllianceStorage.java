@@ -24,7 +24,6 @@ public class AllianceStorage {
      * @param gamepad The gamepad that should be used to adjust values.
      */
     public static void initLoopProcess(Telemetry telemetry, Gamepad gamepad) {
-        telemetry.addLine("--- BLACKBOARD ---");
         telemetry.addData("Alliance", AllianceStorage.getAlliance());
         telemetry.addLine("^^^ RB + X: Blue,  RB + B: Red ^^^");
         telemetry.addLine();
@@ -40,7 +39,6 @@ public class AllianceStorage {
 
     public static void processTelemetry(Telemetry telemetry) {
         telemetry.addLine();
-//        telemetry.addLine("--- Alliance ---");
         if (!(AllianceStorage.getAlliance() == Alliance.RED || AllianceStorage.getAlliance() == Alliance.BLUE)) {
             telemetry.addLine("WARNING: ALLIANCE UNSET! You should re-init!");
         } else {

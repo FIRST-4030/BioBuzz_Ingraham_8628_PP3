@@ -1,13 +1,8 @@
 package org.firstinspires.ftc.teamcode.OpModes;
 
-import static com.pedropathing.ivy.commands.Commands.instant;
-
-import com.pedropathing.ivy.Command;
-
 import org.firstinspires.ftc.teamcode.Bot.AllianceStorage;
 import org.firstinspires.ftc.teamcode.Bot.BotPoseStorage;
 import org.firstinspires.ftc.teamcode.Bot.BotOpMode;
-import org.firstinspires.ftc.teamcode.Pedro.Poses;
 
 @com.qualcomm.robotcore.eventloop.opmode.TeleOp(name="TeleOp")
 public class TeleOp extends BotOpMode {
@@ -22,18 +17,13 @@ public class TeleOp extends BotOpMode {
     public void start() {
         super.start();
         lowerArmAndStopCollecting().schedule();
+        arcadeDrive(gamepad1).schedule();
     }
 
     @Override
     public void loop() {
-        if (armHinge.isLookingForHive() && limelight.resultHasGoodTargets()) {
-            lockedOntoHiveArcadeDrive(gamepad1);
-        } else {
-            arcadeDrive(gamepad1);
-        }
-
         if (gamepad1.rightBumperWasPressed()) lowerArmAndCollect().schedule();
-        if (gamepad1.rightTriggerWasPressed()) infiniteAimAndShoot().schedule();
+        if (gamepad1.rightTriggerWasPressed()) infiniteAimAndShootWithGamepad(gamepad1).schedule();
         if (gamepad1.leftBumperWasPressed()) lowerArmAndStopCollecting().schedule();
         if (gamepad1.leftTriggerWasPressed()) lowerArmThenEject().schedule();
 
@@ -55,21 +45,5 @@ public class TeleOp extends BotOpMode {
         BotPoseStorage.processTelemetry(telemetry);
         armHinge.processTelemetry(telemetry);
         processShootingTelemetry();
-    }
-
-    // --- Ivy ---
-
-    Command resetPoseToLeftCorner() {
-        return instant(() -> {
-            follower.setPose(Poses.leftCorner);
-            follower.stop();
-        }).requiring(follower);
-    }
-
-    Command resetPoseToRightCorner() {
-        return instant(() -> {
-            follower.setPose(Poses.rightCorner);
-            follower.stop();
-        }).requiring(follower);
     }
 }

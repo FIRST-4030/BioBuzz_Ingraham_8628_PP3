@@ -35,18 +35,18 @@ public class FlywheelTestOp extends OpMode {
     }
 
     public void init_loop() {
-        limelight.updateData(); // This line is vital, and should be called first in the loop
+        limelight.process(); // This line is vital, and should be called first in the loop
         controlHub.processBotIdentificationTelemetry(telemetry);
         AllianceStorage.initLoopProcess(telemetry, gamepad1);
     }
 
     public void start() {
-        limelight.switchToAllianceHivePipeline();
+        limelight.requestAllianceAllHivesPipeline();
         flywheel.stop();
     }
 
     public void loop() {
-        limelight.updateData(); // This line is vital, and should be called first in the loop
+        limelight.process(); // This line is vital, and should be called first in the loop
         flywheel.setTargetRPM(targetVelocity);
 
         flywheel.setControllerValues(kP, kVelocity, 28, 100, true);

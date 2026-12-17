@@ -4,11 +4,8 @@ import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
-import com.pedropathing.ivy.Command;
-
 import org.firstinspires.ftc.teamcode.Bot.AllianceStorage;
 import org.firstinspires.ftc.teamcode.Bot.BotPoseStorage;
-import org.firstinspires.ftc.teamcode.HardwareSubsystems.Limelight;
 import org.firstinspires.ftc.teamcode.Bot.BotOpMode;
 import org.firstinspires.ftc.teamcode.Pedro.Poses;
 
@@ -28,9 +25,10 @@ public class LeftSideOnlyAuto extends BotOpMode {
 
         sequential(
                 sequential(
+                        lowerArmAndStopCollecting(),
                         followLinear(Poses.leftStartingPose, Poses.leftHive),
                         raiseArmToCheckHive(),
-                        waitUntilSeesLeftHive(),
+                        waitUntil(limelight::seesLeftHive),
                         waitMs(500),
                         shoot(),
 
@@ -54,14 +52,5 @@ public class LeftSideOnlyAuto extends BotOpMode {
         BotPoseStorage.processTelemetry(telemetry);
         armHinge.processTelemetry(telemetry);
         processShootingTelemetry();
-    }
-
-    // --- Ivy ---
-
-    Command waitUntilSeesLeftHive() {
-        return waitUntil(() ->
-            limelight.canSeeHiveCell(Limelight.HiveCell.BLUE_AUDIENCE) ||
-                    limelight.canSeeHiveCell(Limelight.HiveCell.RED_SCORING)
-        );
     }
 }

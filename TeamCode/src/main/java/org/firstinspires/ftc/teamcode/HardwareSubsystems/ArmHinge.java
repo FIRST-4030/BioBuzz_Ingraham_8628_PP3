@@ -143,7 +143,6 @@ public class ArmHinge {
 
     public void processTelemetry(Telemetry telemetry) {
         telemetry.addLine();
-//        telemetry.addLine("--- Arm Hinge ---");
         telemetry.addData("Current arm angle (degrees)", this.getArmAngleDegrees());
         telemetry.addData("Target arm angle (degrees)", this.getClippedTargetAngleDegrees());
         telemetry.addData("Arm angle error", this.getErrorDegrees());

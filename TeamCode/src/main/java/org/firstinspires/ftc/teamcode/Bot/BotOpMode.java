@@ -4,6 +4,7 @@ import static com.pedropathing.api.Paths.line;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.infinite;
 import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.lazy;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.deadline;
@@ -15,6 +16,7 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
+import com.pedropathing.ivy.behaviors.InterruptedBehavior;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.curves.Curve;
 import com.pedropathing.paths.curves.bezier.BezierCurve;
@@ -29,6 +31,7 @@ import org.firstinspires.ftc.teamcode.HardwareSubsystems.Flipper;
 import org.firstinspires.ftc.teamcode.HardwareSubsystems.Gate;
 import org.firstinspires.ftc.teamcode.HardwareSubsystems.Limelight;
 import org.firstinspires.ftc.teamcode.HardwareSubsystems.Shooter;
+import org.firstinspires.ftc.teamcode.Pedro.Poses;
 
 import java.util.Locale;
 
@@ -100,20 +103,6 @@ public abstract class BotOpMode extends OpMode {
         return readyToShootBooleanAverage.getAverage() > 0.5;
     }
 
-    public void arcadeDrive(Gamepad gamepad) {
-        ManualDrive.driveOrHold(follower,
-                -gamepad.left_stick_y, -gamepad.left_stick_x, -gamepad.right_stick_x);
-    }
-
-    public void lockedOntoHiveArcadeDrive(Gamepad gamepad) {
-        if (limelight.resultHasGoodTargets()) {
-            ManualDrive.driveOrHold(follower,
-                    -gamepad.left_stick_y, -gamepad.left_stick_x, limelight.getXError() * -0.03 + gamepad.left_stick_x * 0.3);
-        } else {
-            arcadeDrive(gamepad);
-        }
-    }
-
     public void lockOntoHiveWhileStill() {
         if (limelight.resultHasGoodTargets()) {
             ManualDrive.driveOrHold(follower,
@@ -141,7 +130,6 @@ public abstract class BotOpMode extends OpMode {
 
     public void processShootingTelemetry() {
         telemetry.addLine();
-//        telemetry.addLine("--- Flywheels + Shooting ---");
         telemetry.addLine(String.format(Locale.US, "Shooter Shot target %.0f ,Current %.0f RPM",
                 shooter.getTargetRPM(), shooter.getRPM()));
         telemetry.addData("Shooter at speed?", shooter.atSpeed());
@@ -151,6 +139,8 @@ public abstract class BotOpMode extends OpMode {
         telemetry.addData("Ready to shoot?", isReadyToShoot());
     }
 
+    // ----- Commands -----
+
     // --- Collecting and ejecting ---
 
     public Command lowerArmAndCollect() {
@@ -159,7 +149,7 @@ public abstract class BotOpMode extends OpMode {
             this.shooter.stop();
             this.flipper.doCollectRPM();
             this.gate.close();
-        }).requiring(this.armHinge, this.shooter, this.flipper, this.gate);
+        }).requiring(armHinge, shooter, flipper, gate);
     }
 
     public Command lowerArmAndStopCollecting() {
@@ -168,7 +158,7 @@ public abstract class BotOpMode extends OpMode {
             this.shooter.stop();
             this.flipper.stop();
             this.gate.close();
-        }).requiring(this.armHinge, this.shooter, this.flipper, this.gate);
+        }).requiring(armHinge, shooter, flipper, gate);
     }
 
     public Command lowerArmThenEject() {
@@ -190,8 +180,8 @@ public abstract class BotOpMode extends OpMode {
             this.shooter.stop();
             this.flipper.stop();
             this.gate.close();
-            this.limelight.switchToAllianceHivePipeline();
-        }).requiring(this.armHinge, this.shooter, this.flipper, this.gate);
+            this.limelight.requestAllianceAllHivesPipeline();
+        }).requiring(armHinge, shooter, flipper, gate);
     }
 
     public Command raiseArmAndTakeAim() {
@@ -200,8 +190,8 @@ public abstract class BotOpMode extends OpMode {
             this.shooter.doGeneralShootRPM();
             this.flipper.stop();
             this.gate.close();
-            this.limelight.switchToAllianceHivePipeline();
-        }).requiring( this.armHinge, this.shooter, this.flipper, this.gate);
+            this.limelight.requestAllianceAllHivesPipeline();
+        }).requiring(armHinge, shooter, flipper, gate);
     }
 
     public Command infiniteAimAndShoot() {
@@ -209,7 +199,7 @@ public abstract class BotOpMode extends OpMode {
                 raiseArmAndTakeAim(),
                 infinite(() -> {
                     this.lockOntoHiveWhileStill();
-                    this.limelight.switchToExactHivePipeline();
+                    this.limelight.requestPreciseHivePipeline();
                     this.shooter.doDistanceSpecificShootRPM();
                     if (this.isReadyToShoot()) {
                         this.gate.open();
@@ -219,14 +209,43 @@ public abstract class BotOpMode extends OpMode {
                         this.flipper.stop();
                     }
                 })
-        ).requiring(this.follower, this.armHinge, this.shooter, this.flipper, this.gate);
+        ).requiring(follower, armHinge, shooter, flipper, gate);
+    }
+
+    public Command infiniteAimAndShootWithGamepad(Gamepad gamepad) {
+        return sequential(
+                raiseArmAndTakeAim(),
+                infinite(() -> {
+                    this.limelight.requestPreciseHivePipeline();
+                    this.shooter.doDistanceSpecificShootRPM();
+                    if (this.isReadyToShoot()) {
+                        this.gate.open();
+                        this.flipper.doShootRPM();
+                    } else {
+                        this.gate.close();
+                        this.flipper.stop();
+                    }
+
+                    if (limelight.resultHasGoodTargets()) {
+                        ManualDrive.driveOrHold(follower,
+                                -gamepad.left_stick_y, -gamepad.left_stick_x, limelight.getXError() * -0.03 + gamepad.left_stick_x * 0.3);
+                    }
+                })
+        ).requiring(follower, armHinge, shooter, flipper, gate);
     }
 
     public Command shoot() {
         return deadline(waitMs(3000), infiniteAimAndShoot());
     }
 
-    // --- PedroPathing ---
+    // --- Driving and Pathing ---
+
+    public Command arcadeDrive(Gamepad gamepad) {
+        return infinite(() -> {
+            ManualDrive.driveOrHold(follower,
+                    -gamepad.left_stick_y, -gamepad.left_stick_x, -gamepad.right_stick_x);
+        }).requiring(follower).setInterruptedBehavior(InterruptedBehavior.SUSPEND).setPriority(-1);
+    }
 
     public Command followLinear(Pose pose1, Pose pose2) {
         return follow(
@@ -250,6 +269,24 @@ public abstract class BotOpMode extends OpMode {
         return follow(
                 this.follower,
                 line(pose1, pose2).constant(heading)).requiring(this.follower);
+    }
+
+    public Command driveTo(Pose nextPose) {
+        return lazy(() -> followLinear(BotPoseStorage.botPose, nextPose));
+    }
+
+    public Command resetPoseToLeftCorner() {
+        return instant(() -> {
+            follower.setPose(Poses.leftCorner);
+            follower.stop();
+        }).requiring(follower);
+    }
+
+    public Command resetPoseToRightCorner() {
+        return instant(() -> {
+            follower.setPose(Poses.rightCorner);
+            follower.stop();
+        }).requiring(follower);
     }
 
     // --- Misc ---

@@ -12,7 +12,6 @@ public class BotPoseStorage {
 
     public static void processTelemetry(Telemetry telemetry) {
         telemetry.addLine();
-//        telemetry.addLine("--- Bot Pose ---");
         telemetry.addLine(String.format(Locale.US, "Pose x: %.2f , y: %.2f",
                 BotPoseStorage.botPose.x(), BotPoseStorage.botPose.y()));
     }

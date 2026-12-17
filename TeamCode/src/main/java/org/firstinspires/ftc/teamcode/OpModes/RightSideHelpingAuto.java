@@ -7,7 +7,6 @@ import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
 import org.firstinspires.ftc.teamcode.Bot.BotPoseStorage;
-import org.firstinspires.ftc.teamcode.HardwareSubsystems.Limelight;
 import org.firstinspires.ftc.teamcode.Bot.AllianceStorage;
 import org.firstinspires.ftc.teamcode.Bot.BotOpMode;
 import org.firstinspires.ftc.teamcode.Pedro.Poses;
@@ -27,6 +26,7 @@ public class RightSideHelpingAuto extends BotOpMode {
         follower.setPose(Poses.rightStartingPose);
 
         sequential(
+                lowerArmAndStopCollecting(),
                 followLinear(Poses.rightStartingPose, Poses.rightHive),
                 shoot(),
 
@@ -41,8 +41,7 @@ public class RightSideHelpingAuto extends BotOpMode {
                 ),
                 waitUntil(() -> armHinge.isAtTargetAngle()),
                 conditional(
-                        () -> limelight.canSeeHiveCell(Limelight.HiveCell.BLUE_SCORING) ||
-                                limelight.canSeeHiveCell(Limelight.HiveCell.RED_AUDIENCE),
+                        limelight::seesRightHive,
                         sequential(
                                 shoot(),
                                 lowerArmAndStopCollecting(),

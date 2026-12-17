@@ -8,7 +8,6 @@ import static com.pedropathing.ivy.groups.Groups.sequential;
 
 import org.firstinspires.ftc.teamcode.Bot.AllianceStorage;
 import org.firstinspires.ftc.teamcode.Bot.BotPoseStorage;
-import org.firstinspires.ftc.teamcode.HardwareSubsystems.Limelight;
 import org.firstinspires.ftc.teamcode.Bot.BotOpMode;
 import org.firstinspires.ftc.teamcode.Pedro.Poses;
 
@@ -27,34 +26,34 @@ public class RightSideOnlyAuto extends BotOpMode {
         follower.setPose(Poses.rightStartingPose);
 
         sequential(
-                    followLinear(Poses.rightStartingPose, Poses.rightHive),
-                    shoot(),
+                lowerArmAndStopCollecting(),
+                followLinear(Poses.rightStartingPose, Poses.rightHive),
+                shoot(),
 
-                    // Garden
-                    lowerArmAndCollect(),
-                    followCurve(Poses.gardenCollect, Poses.rightHive, Poses.controlPointToGarden, Poses.gardenCollect),
-                    waitMs(1000),
+                // Garden
+                lowerArmAndCollect(),
+                followCurve(Poses.gardenCollect, Poses.rightHive, Poses.controlPointToGarden, Poses.gardenCollect),
+                waitMs(1000),
 
-                    parallel(
-                            followLinear(Poses.gardenCollect, Poses.rightHive),
-                            waitMs(500).then(raiseArmToCheckHive())
-                    ),
-                    waitUntil(() -> armHinge.isAtTargetAngle()),
-                    conditional(
-                            () -> limelight.canSeeHiveCell(Limelight.HiveCell.BLUE_SCORING) ||
-                                    limelight.canSeeHiveCell(Limelight.HiveCell.RED_AUDIENCE),
-                            sequential(
-                                    shoot(),
-                                    waitUntil(() -> getRuntime() > 25),
-                                    lowerArmAndStopCollecting(),
-                                    followLinear(Poses.rightParkSetup, Poses.rightPark)
-                            ),
-                            sequential(
-                                    waitUntil(() -> getRuntime() > 25),
-                                    lowerArmAndStopCollecting(),
-                                    followLinear(Poses.rightParkSetup, Poses.rightPark)
-                            )
-                    )
+                parallel(
+                        followLinear(Poses.gardenCollect, Poses.rightHive),
+                        waitMs(500).then(raiseArmToCheckHive())
+                ),
+                waitUntil(() -> armHinge.isAtTargetAngle()),
+                conditional(
+                        limelight::seesRightHive,
+                        sequential(
+                                shoot(),
+                                waitUntil(() -> getRuntime() > 25),
+                                lowerArmAndStopCollecting(),
+                                followLinear(Poses.rightParkSetup, Poses.rightPark)
+                        ),
+                        sequential(
+                                waitUntil(() -> getRuntime() > 25),
+                                lowerArmAndStopCollecting(),
+                                followLinear(Poses.rightParkSetup, Poses.rightPark)
+                        )
+                )
         ).schedule();
     }
 

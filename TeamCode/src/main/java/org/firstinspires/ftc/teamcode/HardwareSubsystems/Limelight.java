@@ -8,14 +8,12 @@ import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.LLStatus;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.Bot.Alliance;
 import org.firstinspires.ftc.teamcode.Bot.AllianceStorage;
 import org.firstinspires.ftc.teamcode.Bot.BotPoseStorage;
 
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class Limelight {
@@ -56,7 +54,6 @@ public class Limelight {
     // Used so that we only switch pipelines once the last requested pipeline has been successfully
     // switched to
     private int lastRequestedPipeline = -1;
-    private final ElapsedTime timeSinceLastPipelineRequest = new ElapsedTime();
 
     public Limelight(HardwareMap hardwareMap) {
         limelight3A = hardwareMap.get(Limelight3A.class, "limelight");
@@ -64,11 +61,11 @@ public class Limelight {
         limelight3A.start(); // This tells Limelight to start looking!
     }
 
-    public void updateData() {
+    public void process() {
         internalLatestResult = limelight3A.getLatestResult();
         internalLatestStatus = limelight3A.getStatus();
 
-//        if (!limelightPipelineIsCurrent()) return;
+        if (lastRequestedPipeline == -1) return;
         if (getCurrentPipelineID() == lastRequestedPipeline) return;
         limelight3A.pipelineSwitch(lastRequestedPipeline);
     }
@@ -123,49 +120,45 @@ public class Limelight {
         }
     }
 
-    public void switchToPollenCollectingPipeline() {
-        setPipeline(POLLEN_PIPELINE);
-    }
+    public void requestPollenCollectingPipeline() { requestPipeline(POLLEN_PIPELINE); }
 
-    public void switchToAllianceHivePipeline() {
+    public void requestAllianceAllHivesPipeline() {
         switch (AllianceStorage.getAlliance()) {
             case RED:
-                setPipeline(RED_BOTH_PIPELINE);
+                requestPipeline(RED_BOTH_PIPELINE);
                 break;
             case BLUE:
-                setPipeline(BLUE_BOTH_PIPELINE);
+                requestPipeline(BLUE_BOTH_PIPELINE);
                 break;
             default:
-                setPipeline(ALL_HIVES_PIPELINE);
+                requestPipeline(ALL_HIVES_PIPELINE);
         }
     }
 
-    public void switchToExactHivePipeline() {
+    public void requestPreciseHivePipeline() {
         switch (AllianceStorage.getAlliance()) {
             case RED:
                 if (BotPoseStorage.botPose.y() > 70.5) {
-                    setPipeline(RED_SCORING_PIPELINE);
+                    requestPipeline(RED_SCORING_PIPELINE);
                 } else {
-                    setPipeline(RED_AUDIENCE_PIPELINE);
+                    requestPipeline(RED_AUDIENCE_PIPELINE);
                 }
                 break;
             case BLUE:
                 if (BotPoseStorage.botPose.y() > 70.5) {
-                    setPipeline(BLUE_AUDIENCE_PIPELINE);
+                    requestPipeline(BLUE_AUDIENCE_PIPELINE);
                 } else {
-                    setPipeline(BLUE_SCORING_PIPELINE);
+                    requestPipeline(BLUE_SCORING_PIPELINE);
                 }
                 break;
             default:
-                setPipeline(ALL_HIVES_PIPELINE);
+                requestPipeline(ALL_HIVES_PIPELINE);
         }
     }
 
-    public void switchToAllHivesPipeline() {
-        setPipeline(ALL_HIVES_PIPELINE);
-    }
+    public void requestAllHivesPipeline() { requestPipeline(ALL_HIVES_PIPELINE); }
 
-    public boolean canSeeHiveCell(HiveCell hiveCell) {
+    public boolean seesAnyHiveCellsOf(HiveCell... hiveCells) {
         boolean canSeeHiveCell = false;
 
         if (!latestStatusIsValid()) {
@@ -176,7 +169,9 @@ public class Limelight {
         if (fiducials == null) return false;
 
         for (LLResultTypes.FiducialResult fiducial : fiducials) {
-            if (getHiveCellFromTagID(fiducial.getFiducialId()) == hiveCell) {
+            HiveCell seenHiveCell = getHiveCellFromTagID(fiducial.getFiducialId());
+
+            if (Arrays.asList(hiveCells).contains(seenHiveCell)) {
                 canSeeHiveCell = true;
                 break;
             }
@@ -185,22 +180,19 @@ public class Limelight {
         return canSeeHiveCell;
     }
 
-    public List<Integer> getTagIDsFromFiducials(List<LLResultTypes.FiducialResult> fiducials) {
-        List<Integer> visibleTagIDs = new ArrayList<>();
-        for (LLResultTypes.FiducialResult fiducial : fiducials) {
-            visibleTagIDs.add(fiducial.getFiducialId());
-        }
+    public boolean seesLeftHive() {
+        return this.seesAnyHiveCellsOf(HiveCell.BLUE_AUDIENCE, HiveCell.RED_SCORING);
+    }
 
-        return visibleTagIDs;
+    public boolean seesRightHive() {
+        return this.seesAnyHiveCellsOf(HiveCell.BLUE_SCORING, HiveCell.RED_AUDIENCE);
     }
 
     public boolean resultHasGoodTargets() {
         return (internalLatestResult != null && internalLatestResult.isValid());
     }
 
-    public boolean latestStatusIsValid() {
-        return (internalLatestStatus != null);
-    }
+    public boolean latestStatusIsValid() { return (internalLatestStatus != null); }
 
     public int getCurrentPipelineID() {
         if (!latestStatusIsValid()) return -1;
@@ -246,26 +238,16 @@ public class Limelight {
         }
     }
 
-    public void setPipeline(int pipelineID) {
+    public void requestPipeline(int pipelineID) {
         lastRequestedPipeline = pipelineID;
-        timeSinceLastPipelineRequest.reset();
-    }
-
-    public ElapsedTime getTimeSinceLastPipelineRequest() {
-        return timeSinceLastPipelineRequest;
-    }
-
-    public LLResult getLatestResult() {
-        return internalLatestResult;
     }
 
     public void processTelemetry(Telemetry telemetry) {
         telemetry.addLine();
-//        telemetry.addLine("--- Limelight ---");
         telemetry.addData("Distance to hive (CM)", this.getDistanceCMFromHive());
 
         if (!this.latestStatusIsValid()) {
-            telemetry.addLine("!!! Limelight is unresponsive! may be disconnected");
+            telemetry.addLine("!!! Limelight status invalid, may be disconnected!");
             return;
         }
 
@@ -280,6 +262,6 @@ public class Limelight {
     // --- Ivy ---
 
     public Command periodic() {
-        return infinite(this::updateData);
+        return infinite(this::process);
     }
 }
