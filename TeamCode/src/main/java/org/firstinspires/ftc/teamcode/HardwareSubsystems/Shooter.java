@@ -23,7 +23,7 @@ public class Shooter {
     public Shooter(HardwareMap hardwareMap, Limelight limelight) {
         this.limelight = limelight;
 
-        flywheel = new DoubleMotorFlywheel(hardwareMap, "shooter", "shooter_2", DcMotorSimple.Direction.REVERSE, DcMotorSimple.Direction.FORWARD);
+        flywheel = new DoubleMotorFlywheel(hardwareMap, "left_shooter", "right_shooter", DcMotorSimple.Direction.FORWARD, DcMotorSimple.Direction.REVERSE);
         flywheel.setControllerValues(0.002, 0.000213, 28, 100.0, false);
 
         distanceRunningAverage = new RunningAverageArray(8, true);

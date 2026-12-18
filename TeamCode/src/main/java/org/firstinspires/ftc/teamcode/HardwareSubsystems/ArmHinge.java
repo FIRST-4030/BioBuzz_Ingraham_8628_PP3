@@ -29,7 +29,7 @@ public class ArmHinge {
 
     private static final double kP = 0.04;
     private static final double kG = 0.32;
-    private static final double kSpring = -0.15; // TODO: Tune this
+    private static final double kSpring = -0; // TODO: Tune this
 
     private double targetAngle = MIN_ANGLE_DEG;
     private final RunningAverageArray targetAngleRunningAverage = new RunningAverageArray(10, true);
@@ -66,9 +66,7 @@ public class ArmHinge {
         targetAngle = FLOWER_ARM_ANGLE_DEG;
     }
 
-    public void lookAtHive() {
-        lookingForHive = true;
-    }
+    public void lookAtHive() { lookingForHive = true; }
 
     private double getClippedTargetAngleDegrees() {
         return Range.clip(this.targetAngle, MIN_ANGLE_DEG, MAX_ANGLE_DEG);
@@ -112,34 +110,26 @@ public class ArmHinge {
     }
 
     public double getArmAngleDegrees() {
-        return 109.11623 * getPotentiometerVoltage() + 40.01092;
+        return 109.11623 * getPotentiometerVoltage() + 43.01092; // TODO: May have to tune this again
     }
 
-    public boolean isLookingForHive() {
-        return lookingForHive;
-    }
+    public boolean isLookingForHive() { return lookingForHive; }
 
-    private void setTargetAngleDegrees(double targetAngle) {
-        this.targetAngle = targetAngle;
-    }
+    private void setTargetAngleDegrees(double targetAngle) { this.targetAngle = targetAngle; }
 
     public double getErrorDegrees() {
         double clippedGoalArmAngleDegrees = Range.clip(targetAngle, MIN_ANGLE_DEG, MAX_ANGLE_DEG);
         return clippedGoalArmAngleDegrees - getArmAngleDegrees();
     }
 
-    public boolean isAtTargetAngle() {
-        return Math.abs(getErrorDegrees()) < ANGLE_TOLERANCE;
-    }
+    public boolean isAtTargetAngle() { return Math.abs(getErrorDegrees()) < ANGLE_TOLERANCE; }
 
     public boolean isPotentiometerConnected() {
         double v = getPotentiometerVoltage();
         return v > 0.05 && v < 3.25;
     }
 
-    public double getPotentiometerVoltage() {
-        return armPotentiometer.getVoltage();
-    }
+    public double getPotentiometerVoltage() { return armPotentiometer.getVoltage(); }
 
     public void processTelemetry(Telemetry telemetry) {
         telemetry.addLine();
@@ -150,7 +140,5 @@ public class ArmHinge {
 
     // --- Ivy ---
 
-    public Command periodic() {
-        return infinite(this::update);
-    }
+    public Command periodic() { return infinite(this::update); }
 }

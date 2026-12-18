@@ -31,7 +31,7 @@ public class FlywheelTestOp extends OpMode {
 
         imu = hardwareMap.get(IMU.class, "imu");
         limelight = new Limelight(hardwareMap);
-        flywheel = new DoubleMotorFlywheel(hardwareMap, "shooter", "shooter_2", DcMotorSimple.Direction.REVERSE, DcMotorSimple.Direction.FORWARD);
+        flywheel = new DoubleMotorFlywheel(hardwareMap, "left_shooter", "right_shooter", DcMotorSimple.Direction.FORWARD, DcMotorSimple.Direction.REVERSE);
     }
 
     public void init_loop() {

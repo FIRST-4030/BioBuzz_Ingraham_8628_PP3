@@ -6,8 +6,8 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 public class DoubleMotorFlywheel {
-    DcMotorEx motor1;
-    DcMotorEx motor2;
+    DcMotorEx leftMotor;
+    DcMotorEx rightMotor;
 
     // This class is mostly reworked from 8628's DECODE season "Shooter" class, and is intended as
     // a general-purpose flywheel motor controller for both our flipper and shooter flywheels.
@@ -21,18 +21,18 @@ public class DoubleMotorFlywheel {
 
     private double targetRPM = 0;
 
-    public DoubleMotorFlywheel(HardwareMap hardwareMap, String name, String name2, DcMotorSimple.Direction dir1, DcMotorSimple.Direction dir2) {
-        motor1 = (DcMotorEx) hardwareMap.get(DcMotor.class, name);
-        motor1.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        motor1.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);  // WITH OUT!
-        motor1.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        motor1.setDirection(dir1);
+    public DoubleMotorFlywheel(HardwareMap hardwareMap, String leftName, String rightName, DcMotorSimple.Direction dir1, DcMotorSimple.Direction dir2) {
+        leftMotor = (DcMotorEx) hardwareMap.get(DcMotor.class, leftName);
+        leftMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        leftMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);  // WITH OUT!
+        leftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        leftMotor.setDirection(dir1);
 
-        motor2 = (DcMotorEx) hardwareMap.get(DcMotor.class, name2);
-        motor2.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        motor2.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);  // WITH OUT!
-        motor2.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        motor2.setDirection(dir2);
+        rightMotor = (DcMotorEx) hardwareMap.get(DcMotor.class, rightName);
+        rightMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        rightMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);  // WITH OUT!
+        rightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        rightMotor.setDirection(dir2);
     }
 
     // Important to use!
@@ -46,22 +46,22 @@ public class DoubleMotorFlywheel {
 
     public void updatePower() {
         if (targetRPM == 0 && !holdZeroRPM) {
-            motor1.setPower(0);
-            motor2.setPower(0);
+            leftMotor.setPower(0);
+            rightMotor.setPower(0);
             return;
         }
 
         double currentVelocity = this.getRPM();
         double rpmError = targetRPM - currentVelocity;
         double setPower = targetRPM * KVelocity + rpmError * Kp;
-        motor1.setPower(setPower);
-        motor2.setPower(setPower);
+        leftMotor.setPower(setPower);
+        rightMotor.setPower(setPower);
     }
 
     public void stop() {
         targetRPM = 0;
-        motor1.setPower(0);
-        motor2.setPower(0);
+        leftMotor.setPower(0);
+        rightMotor.setPower(0);
     }
 
     public void setTargetRPM(double velocity) {
@@ -73,15 +73,15 @@ public class DoubleMotorFlywheel {
     }
 
     public double getTicks() {
-        return motor1.getCurrentPosition();
+        return leftMotor.getCurrentPosition();
     }
 
     public double getPower() {
-        return motor1.getPower();
+        return leftMotor.getPower();
     }
 
     public double getRPM() {
-        return (motor1.getVelocity() / ticksPerRevolution) * 60;
+        return (leftMotor.getVelocity() / ticksPerRevolution) * 60;
     }
 
     public boolean atSpeed() {

@@ -17,7 +17,7 @@ public class TeleOp extends BotOpMode {
     public void start() {
         super.start();
         lowerArmAndStopCollecting().schedule();
-        arcadeDrive(gamepad1).schedule();
+        gamepadDrive(gamepad1).schedule();
     }
 
     @Override

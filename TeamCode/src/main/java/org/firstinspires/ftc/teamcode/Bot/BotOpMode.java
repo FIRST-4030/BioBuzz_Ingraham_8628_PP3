@@ -112,6 +112,16 @@ public abstract class BotOpMode extends OpMode {
         }
     }
 
+    public void lockOntoHiveAndGamepadDrive(Gamepad gamepad) {
+        if (limelight.resultHasGoodTargets()) {
+            ManualDrive.driveOrHold(follower,
+                    -gamepad.left_stick_y, -gamepad.left_stick_x, limelight.getXError() * -0.03 + gamepad.left_stick_x * 0.3);
+        } else{
+            ManualDrive.driveOrHold(follower,
+                    -gamepad.left_stick_y, -gamepad.left_stick_x, -gamepad.right_stick_x);
+        }
+    }
+
     public void updateRunningAverages() {
         boolean readyToShoot = armHinge.isLookingForHive() &&
                 limelight.isOnTarget() &&
@@ -145,19 +155,19 @@ public abstract class BotOpMode extends OpMode {
 
     public Command lowerArmAndCollect() {
         return instant(() -> {
-            this.armHinge.moveToCollectingPosition();
-            this.shooter.stop();
-            this.flipper.doCollectRPM();
-            this.gate.close();
+            armHinge.moveToCollectingPosition();
+            shooter.stop();
+            flipper.doCollectRPM();
+            gate.close();
         }).requiring(armHinge, shooter, flipper, gate);
     }
 
     public Command lowerArmAndStopCollecting() {
         return instant(() -> {
-            this.armHinge.moveToCollectingPosition();
-            this.shooter.stop();
-            this.flipper.stop();
-            this.gate.close();
+            armHinge.moveToCollectingPosition();
+            shooter.stop();
+            flipper.stop();
+            gate.close();
         }).requiring(armHinge, shooter, flipper, gate);
     }
 
@@ -176,21 +186,21 @@ public abstract class BotOpMode extends OpMode {
 
     public Command raiseArmToCheckHive() {
         return instant(() -> {
-            this.armHinge.lookAtHive();
-            this.shooter.stop();
-            this.flipper.stop();
-            this.gate.close();
-            this.limelight.requestAllianceAllHivesPipeline();
+            armHinge.lookAtHive();
+            shooter.stop();
+            flipper.stop();
+            gate.close();
+            limelight.requestAllianceAllHivesPipeline();
         }).requiring(armHinge, shooter, flipper, gate);
     }
 
     public Command raiseArmAndTakeAim() {
         return instant(() -> {
-            this.armHinge.lookAtHive();
-            this.shooter.doGeneralShootRPM();
-            this.flipper.stop();
-            this.gate.close();
-            this.limelight.requestAllianceAllHivesPipeline();
+            armHinge.lookAtHive();
+            shooter.doGeneralShootRPM();
+            flipper.stop();
+            gate.close();
+            limelight.requestAllianceAllHivesPipeline();
         }).requiring(armHinge, shooter, flipper, gate);
     }
 
@@ -198,16 +208,17 @@ public abstract class BotOpMode extends OpMode {
         return sequential(
                 raiseArmAndTakeAim(),
                 infinite(() -> {
-                    this.lockOntoHiveWhileStill();
-                    this.limelight.requestPreciseHivePipeline();
-                    this.shooter.doDistanceSpecificShootRPM();
-                    if (this.isReadyToShoot()) {
-                        this.gate.open();
-                        this.flipper.doShootRPM();
+                    limelight.requestPreciseHivePipeline();
+                    shooter.doDistanceSpecificShootRPM();
+                    if (isReadyToShoot()) {
+                        gate.open();
+                        flipper.doShootRPM();
                     } else {
-                        this.gate.close();
-                        this.flipper.stop();
+                        gate.close();
+                        flipper.stop();
                     }
+
+                    lockOntoHiveWhileStill();
                 })
         ).requiring(follower, armHinge, shooter, flipper, gate);
     }
@@ -216,20 +227,17 @@ public abstract class BotOpMode extends OpMode {
         return sequential(
                 raiseArmAndTakeAim(),
                 infinite(() -> {
-                    this.limelight.requestPreciseHivePipeline();
-                    this.shooter.doDistanceSpecificShootRPM();
-                    if (this.isReadyToShoot()) {
-                        this.gate.open();
-                        this.flipper.doShootRPM();
+                    limelight.requestPreciseHivePipeline();
+                    shooter.doDistanceSpecificShootRPM();
+                    if (isReadyToShoot()) {
+                        gate.open();
+                        flipper.doShootRPM();
                     } else {
-                        this.gate.close();
-                        this.flipper.stop();
+                        gate.close();
+                        flipper.stop();
                     }
 
-                    if (limelight.resultHasGoodTargets()) {
-                        ManualDrive.driveOrHold(follower,
-                                -gamepad.left_stick_y, -gamepad.left_stick_x, limelight.getXError() * -0.03 + gamepad.left_stick_x * 0.3);
-                    }
+                    lockOntoHiveAndGamepadDrive(gamepad);
                 })
         ).requiring(follower, armHinge, shooter, flipper, gate);
     }
@@ -240,7 +248,7 @@ public abstract class BotOpMode extends OpMode {
 
     // --- Driving and Pathing ---
 
-    public Command arcadeDrive(Gamepad gamepad) {
+    public Command gamepadDrive(Gamepad gamepad) {
         return infinite(() -> {
             ManualDrive.driveOrHold(follower,
                     -gamepad.left_stick_y, -gamepad.left_stick_x, -gamepad.right_stick_x);
@@ -249,29 +257,29 @@ public abstract class BotOpMode extends OpMode {
 
     public Command followLinear(Pose pose1, Pose pose2) {
         return follow(
-                this.follower,
-                line(pose1, pose2).linear(pose1, pose2)).requiring(this.follower);
+                follower,
+                line(pose1, pose2).linear(pose1, pose2)).requiring(follower);
     }
 
     public Command followCurve(Pose headingPose, Pose... poses) {
         return follow(
-                this.follower,
-                Paths.path((Curve)(new BezierCurve(poses))).constant(headingPose)).requiring(this.follower);
+                follower,
+                Paths.path((Curve)(new BezierCurve(poses))).constant(headingPose)).requiring(follower);
     }
 
     public Command followConstant(Pose pose1, Pose pose2, Pose headingPose) {
         return follow(
-                this.follower,
-                line(pose1, pose2).constant(headingPose)).requiring(this.follower);
+                follower,
+                line(pose1, pose2).constant(headingPose)).requiring(follower);
     }
 
     public Command followConstant(Pose pose1, Pose pose2, Double heading) {
         return follow(
-                this.follower,
-                line(pose1, pose2).constant(heading)).requiring(this.follower);
+                follower,
+                line(pose1, pose2).constant(heading)).requiring(follower);
     }
 
-    public Command driveTo(Pose nextPose) {
+    public Command lazilyDriveTo(Pose nextPose) {
         return lazy(() -> followLinear(BotPoseStorage.botPose, nextPose));
     }
 
