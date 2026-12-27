@@ -23,7 +23,11 @@ public class Shooter {
     public Shooter(HardwareMap hardwareMap, Limelight limelight) {
         this.limelight = limelight;
 
-        flywheel = new DoubleMotorFlywheel(hardwareMap, "left_shooter", "right_shooter", DcMotorSimple.Direction.FORWARD, DcMotorSimple.Direction.REVERSE);
+        flywheel = new DoubleMotorFlywheel(hardwareMap,
+                "left_shooter",
+                "right_shooter",
+                DcMotorSimple.Direction.FORWARD,
+                DcMotorSimple.Direction.REVERSE);
         flywheel.setControllerValues(0.002, 0.000213, 28, 100.0, false);
 
         distanceRunningAverage = new RunningAverageArray(8, true);
@@ -61,7 +65,7 @@ public class Shooter {
     }
 
     public double getTargetRPM() {
-        return flywheel.getTargetRPM();
+        return flywheel.getTargetRPM(); // TODO: Encoders aren't sending any values
     }
 
     // --- Ivy ---
